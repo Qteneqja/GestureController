@@ -1,0 +1,12 @@
+{
+  "session": "gru003_two_fingers_left_x5",
+  "started": "2026-11-29_075805",
+  "model_path": "checkpoints/cnn_gru_EXP-003-retry-01-continuation-01_best.keras",
+  "window_seconds": 1.5,
+  "predict_every_seconds": 0.5,
+  "confidence_threshold": 0.8,
+  "cooldown_seconds": 1.5,
+  "rearm_seconds": 0.5,
+  "mirror_model_input": false,
+  "dry_run": true
+}
