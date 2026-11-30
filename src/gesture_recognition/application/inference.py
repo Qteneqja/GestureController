@@ -82,10 +82,18 @@ class GesturePredictor:
                 f"{len(self.classes)} classes. They must match."
             )
 
+    def predict_probabilities(self, sequence):
+        """Return all class probabilities for one 16-frame sequence.
+
+        Same order as self.classes. The Streamlit app uses this to show
+        every class, not just the winner.
+        """
+        batch = sequence[np.newaxis, ...]  # add batch dimension -> (1, 16, H, W, 3)
+        return self.model.predict(batch, verbose=0)[0]
+
     def predict(self, sequence):
         """Return (label, command, confidence) for one 16-frame sequence."""
-        batch = sequence[np.newaxis, ...]  # add batch dimension -> (1, 16, H, W, 3)
-        probabilities = self.model.predict(batch, verbose=0)[0]
+        probabilities = self.predict_probabilities(sequence)
         best = int(np.argmax(probabilities))
         item = self.classes[best]
         return item["label"], item["command"], float(probabilities[best])
