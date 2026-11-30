@@ -7,6 +7,9 @@ Method (from the evaluation protocol):
   builds and caches its graph on the first calls (LiteRT and PyTorch
   benchmark guides).
 - Report the median and the 90th percentile.
+- When several models are timed, they take turns (one call each, repeated).
+  Timed one after another, later models looked up to 45 ms slower because
+  the laptop heats up as it works. Taking turns spreads that equally.
 
 We time `model.predict(batch, verbose=0)`, the exact call the webcam app
 makes (application/inference.py), so the 0.5 s budget is checked against
@@ -33,25 +36,29 @@ def latency_summary(seconds):
     }
 
 
-def measure_latency(model, warmup_calls=WARMUP_CALLS, timed_calls=TIMED_CALLS, seed=0):
-    """Time single-clip predictions on a random clip of the model's input shape.
+def measure_latency(models, warmup_calls=WARMUP_CALLS, timed_calls=TIMED_CALLS, seed=0):
+    """Time single-clip predictions for a list of models, taking turns.
 
-    The pixel values do not change the speed of these models, so random
-    input is enough and no dataset is needed.
+    Each model gets a random clip of its own input shape. The pixel values
+    do not change the speed of these models, so no dataset is needed.
+    Returns one summary per model, in the same order as `models`.
     """
-    shape = (1,) + tuple(model.input_shape[1:])
-    clip = np.random.default_rng(seed).random(shape, dtype=np.float32)
+    rng = np.random.default_rng(seed)
+    clips = [rng.random((1,) + tuple(m.input_shape[1:]), dtype=np.float32)
+             for m in models]
 
     for _ in range(warmup_calls):
-        model.predict(clip, verbose=0)
+        for model, clip in zip(models, clips):
+            model.predict(clip, verbose=0)
 
-    seconds = []
+    seconds = [[] for _ in models]
     for _ in range(timed_calls):
-        start = time.perf_counter()
-        model.predict(clip, verbose=0)
-        seconds.append(time.perf_counter() - start)
+        for i, (model, clip) in enumerate(zip(models, clips)):
+            start = time.perf_counter()
+            model.predict(clip, verbose=0)
+            seconds[i].append(time.perf_counter() - start)
 
-    return {**latency_summary(seconds), "warmup_calls": warmup_calls}
+    return [{**latency_summary(s), "warmup_calls": warmup_calls} for s in seconds]
 
 
 def file_sha256(path):

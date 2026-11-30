@@ -62,15 +62,18 @@ def run_compare(args):
 def run_latency(args):
     import keras
 
+    models = [keras.models.load_model(path, compile=False) for path in args.models]
+    print(f"Timing {len(models)} models in turns "
+          f"({args.warmup} warm-up + {args.calls} timed calls each)...")
+    timings = measure_latency(models, args.warmup, args.calls)
+
     rows = []
-    for path in args.models:
-        model = keras.models.load_model(path, compile=False)
-        print(f"Timing {path} ({args.warmup} warm-up + {args.calls} timed calls)...")
-        timing = measure_latency(model, args.warmup, args.calls)
+    for path, model, timing in zip(args.models, models, timings):
         rows.append({"model": Path(path).stem,
                      "frames_per_clip": int(model.input_shape[1]),
                      **timing, **model_size(model, path)})
-        print(f"  median {timing['median_ms']} ms, 90th percentile {timing['p90_ms']} ms")
+        print(f"  {Path(path).stem}: median {timing['median_ms']} ms, "
+              f"90th percentile {timing['p90_ms']} ms")
 
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)

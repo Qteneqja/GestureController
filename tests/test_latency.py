@@ -23,13 +23,18 @@ def test_latency_summary_in_milliseconds():
     assert summary["timed_calls"] == 10
 
 
-def test_measure_latency_runs():
+def test_measure_latency_times_each_model_in_turn():
     import keras
 
-    model = keras.Sequential([keras.Input((2, 8, 8, 3)),
-                              keras.layers.GlobalAveragePooling3D(),
-                              keras.layers.Dense(7)])
-    result = measure_latency(model, warmup_calls=2, timed_calls=5)
-    assert result["timed_calls"] == 5
-    assert result["warmup_calls"] == 2
-    assert result["median_ms"] > 0
+    def tiny(frames):
+        return keras.Sequential([keras.Input((frames, 8, 8, 3)),
+                                 keras.layers.GlobalAveragePooling3D(),
+                                 keras.layers.Dense(7)])
+
+    # Two models with different frame counts, like the 16- and 8-frame ones.
+    results = measure_latency([tiny(4), tiny(2)], warmup_calls=2, timed_calls=5)
+    assert len(results) == 2
+    for result in results:
+        assert result["timed_calls"] == 5
+        assert result["warmup_calls"] == 2
+        assert result["median_ms"] > 0
