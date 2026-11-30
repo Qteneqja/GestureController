@@ -11,6 +11,12 @@ Compare two evaluated models on the same videos (McNemar's exact test):
 Time models and record their size (no dataset needed):
     python scripts/run_evaluation.py latency checkpoints/cnn_baseline_EXP-004.keras checkpoints/cnn_gru_EXP-004.keras
 
+Coverage and accuracy at different confidence thresholds (from saved predictions):
+    python scripts/run_evaluation.py threshold experiments/evaluation/A/validation/predictions.csv
+
+The most confident mistakes, with a picture of their frames:
+    python scripts/run_evaluation.py mistakes experiments/evaluation/A/validation/predictions.csv
+
 The test set needs --allow-test and is only for the final evaluation.
 """
 
@@ -35,6 +41,16 @@ from src.gesture_recognition.evaluation.latency import (  # noqa: E402
     WARMUP_CALLS,
     measure_latency,
     model_size,
+)
+from src.gesture_recognition.evaluation.mistakes import (  # noqa: E402
+    read_prediction_rows,
+    save_mistake_sheet,
+    worst_mistakes,
+)
+from src.gesture_recognition.evaluation.threshold import (  # noqa: E402
+    read_confidences,
+    save_threshold_png,
+    threshold_table,
 )
 
 DEFAULT_OUTPUT = Path("experiments/evaluation")
@@ -89,6 +105,54 @@ def run_latency(args):
     print(f"\nSaved to {output}")
 
 
+def run_threshold(args):
+    predictions = Path(args.predictions)
+    rows = threshold_table(*read_confidences(predictions))
+
+    # Saved next to predictions.csv unless told otherwise.
+    output = Path(args.output_dir) if args.output_dir else predictions.parent
+    output.mkdir(parents=True, exist_ok=True)
+    with open(output / "threshold.csv", "w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    model_name = predictions.parent.parent.name
+    save_threshold_png(rows, output / "threshold.png",
+                       f"{model_name}, {predictions.parent.name}: confidence threshold")
+
+    print(f"{'threshold':>9}  {'coverage':>8}  {'accuracy':>8}  {'wrong commands':>14}")
+    for r in rows:
+        print(f"{r['threshold']:>9.2f}  {r['coverage']:>8.1%}  "
+              f"{r['accuracy_when_answering']:>8.1%}  {r['wrong_commands']:>14.2%}")
+    print(f"\nSaved to {output}")
+
+
+def run_mistakes(args):
+    import yaml
+    from src.gesture_recognition.training.analyze_cnn import load_class_names
+
+    with open(args.data_config, encoding="utf-8") as file:
+        data_cfg = yaml.safe_load(file)
+    predictions = Path(args.predictions)
+    mistakes = worst_mistakes(read_prediction_rows(predictions),
+                              load_class_names(data_cfg["class_mapping"]), args.top)
+
+    output = predictions.parent
+    with open(output / "worst_mistakes.csv", "w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=list(mistakes[0]))
+        writer.writeheader()
+        writer.writerows(mistakes)
+    model_name = predictions.parent.parent.name
+    save_mistake_sheet(mistakes[:args.sheet], data_cfg["frames_folder"],
+                       output / "worst_mistakes.png",
+                       f"{model_name}: most confident mistakes ({predictions.parent.name})")
+
+    for m in mistakes[:args.sheet]:
+        print(f"  video {m['video_id']:>7}: {m['true']} -> {m['predicted']} "
+              f"({m['confidence']:.1%})")
+    print(f"\nSaved to {output}")
+
+
 def build_parser():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
@@ -116,6 +180,19 @@ def build_parser():
     latency.add_argument("--warmup", type=int, default=WARMUP_CALLS)
     latency.add_argument("--calls", type=int, default=TIMED_CALLS)
     latency.set_defaults(run=run_latency)
+
+    threshold = commands.add_parser(
+        "threshold", help="coverage and accuracy at different confidence thresholds")
+    threshold.add_argument("predictions", help="a predictions.csv from the evaluate command")
+    threshold.add_argument("--output-dir", help="default: the folder of predictions.csv")
+    threshold.set_defaults(run=run_threshold)
+
+    mistakes = commands.add_parser("mistakes", help="the most confident mistakes, with frames")
+    mistakes.add_argument("predictions", help="a predictions.csv from the evaluate command")
+    mistakes.add_argument("--top", type=int, default=20, help="mistakes listed in the CSV")
+    mistakes.add_argument("--sheet", type=int, default=8, help="mistakes shown in the picture")
+    mistakes.add_argument("--data-config", default="configs/data.yaml")
+    mistakes.set_defaults(run=run_mistakes)
     return parser
 
 
