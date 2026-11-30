@@ -39,6 +39,7 @@ PyYAML>=6.0,<7
 
 # Webcam app
 pyautogui>=0.9.54
+streamlit>=1.50,<2
 
 # Testing
 pytest>=8.0

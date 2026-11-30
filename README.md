@@ -376,6 +376,7 @@ reports/figures/
 ```text
 src/gesture_recognition/application/
 scripts/run_demo.py
+scripts/streamlit_app.py
 configs/inference.yaml
 ```
 
@@ -457,13 +458,16 @@ gesture-recognition/
 │           ├── webcam.py
 │           ├── inference.py
 │           ├── gesture_controller.py
+│           ├── live_session.py
+│           ├── log_results.py
 │           └── main.py
 │
 ├── scripts/
 │   ├── prepare_data.py
 │   ├── run_training.py
 │   ├── run_evaluation.py
-│   └── run_demo.py
+│   ├── run_demo.py
+│   └── streamlit_app.py
 │
 ├── tests/
 │   ├── test_preprocessing.py
@@ -944,9 +948,25 @@ python scripts/run_evaluation.py
 
 ### Step 7 — Run Webcam Application
 
+Command-line version (OpenCV window, keyboard controls):
+
 ```bash
 python scripts/run_demo.py
 ```
+
+Streamlit version (browser interface, same model, safety rules and logs):
+
+```bash
+streamlit run scripts/streamlit_app.py
+```
+
+It opens in the browser at `http://localhost:8501` and uses the laptop camera directly.
+
+- **Live tab:** webcam feed, predicted gesture, confidence for all 7 classes, the reason a command did or did not fire, and the commands fired so far. Commands start off; use the **Commands** button to turn them on.
+- **Model picker (sidebar):** any `.keras` file in `checkpoints/`, so the CNN and the CNN-GRU can be compared live.
+- **Test session mode (sidebar):** choose tester, condition (`normal`, `dim`, `backlit`, `busybg`, `close`, `far`) and gesture. The session name and the log's JSON file record them, for example `gru002_dim_troy_swipe_left_x5`.
+- **Results tab:** correct and wrong commands per gesture for every test run, counted from the logs in `experiments/webcam_live/*/logs/` and `data/webcam_tests/logs/`.
+- **Real key presses:** off by default (dry run). When on, keys go to whichever window has focus, so click into PowerPoint after starting the camera. The app keeps running in the background.
 
 **Note:** These are planned command interfaces. They are not guaranteed to work until the corresponding scripts are implemented and integrated.
 
