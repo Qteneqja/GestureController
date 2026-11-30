@@ -1,0 +1,27 @@
+# Phase 3 speed test: a short run on real videos to time training on Colab.
+# Same settings as CNN-GRU EXP-003, but only 1,600 training videos,
+# 800 validation videos and 2 epochs. Epoch 1 includes the GPU's one-time
+# setup, so the time per batch is read from epoch 2.
+# The scores mean nothing; only the timing is used.
+
+experiment_id: "P3-SPEED-TEST"
+
+data_config: "configs/data.yaml"
+class_mapping: "config/gesture_classes.json"
+
+model:
+  gru_units: 64
+  dense_units: 128
+  dropout: 0.3
+  pretrained: true
+
+training:
+  learning_rate: 0.0001
+  epochs: 2
+  early_stopping_patience: 6
+  seed: 42
+  train_limit: 1600
+  validation_limit: 800
+
+output_dir: "experiments/phase3"
+checkpoint_dir: "checkpoints"
