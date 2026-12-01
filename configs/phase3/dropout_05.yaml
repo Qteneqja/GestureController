@@ -1,0 +1,25 @@
+# Phase 3, question 2 (less overfitting): more dropout.
+# Same settings as CNN-GRU EXP-003 (8,000 videos); only the dropout before the
+# output layer changes, from 0.3 to 0.5.
+
+experiment_id: "P3-DROPOUT-05"
+
+data_config: "configs/data.yaml"
+class_mapping: "config/gesture_classes.json"
+
+model:
+  gru_units: 64
+  dense_units: 128
+  dropout: 0.5
+  pretrained: true
+
+training:
+  learning_rate: 0.0001
+  epochs: 20
+  early_stopping_patience: 6
+  seed: 42
+  train_limit: 8000
+  validation_limit: null   # null = all 5,946 validation videos
+
+output_dir: "experiments/phase3"
+checkpoint_dir: "checkpoints"
