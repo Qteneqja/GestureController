@@ -26,6 +26,12 @@ import yaml
 
 from src.gesture_recognition.models.cnn import compile_model, load_num_classes
 from src.gesture_recognition.models.cnn_gru import build_cnn_gru
+from src.gesture_recognition.training.resume import (
+    ResumableEarlyStopping,
+    backup_epoch,
+    read_history,
+    trim_history,
+)
 from src.gesture_recognition.training.train_cnn import (
     make_fake_datasets,
     make_real_datasets,
@@ -76,6 +82,17 @@ def train_cnn_gru(config_path="configs/cnn_gru.yaml", fake=False):
     best_path = checkpoint_dir / f"cnn_gru_{run_id}.keras"
     last_path = checkpoint_dir / f"cnn_gru_{run_id}_last.keras"
 
+    # If an earlier run of this experiment was cut off, carry on from its
+    # last finished epoch (see resume.py).
+    history_path = output_dir / "history.csv"
+    backup_dir = output_dir / "backup"
+    epochs_done = backup_epoch(backup_dir)
+    previous_val_loss = []
+    if epochs_done:
+        trim_history(history_path, epochs_done)
+        previous_val_loss = read_history(history_path)["val_loss"]
+        print(f"Resuming {run_id} after epoch {epochs_done}")
+
     model = build_cnn_gru(
         num_classes=num_classes,
         num_frames=num_frames,
@@ -90,15 +107,22 @@ def train_cnn_gru(config_path="configs/cnn_gru.yaml", fake=False):
 
     callbacks = [
         keras.callbacks.ModelCheckpoint(
-            best_path, monitor="val_loss", save_best_only=True
+            best_path, monitor="val_loss", save_best_only=True,
+            # After a resume, only beat the best epoch from before it.
+            initial_value_threshold=min(previous_val_loss, default=None),
         ),
         keras.callbacks.ModelCheckpoint(last_path),
-        keras.callbacks.EarlyStopping(
+        ResumableEarlyStopping(
+            previous_val_loss=previous_val_loss,
+            best_model_path=best_path if epochs_done else None,
             monitor="val_loss",
             patience=training_config["early_stopping_patience"],
             restore_best_weights=True,
         ),
-        keras.callbacks.CSVLogger(output_dir / "history.csv"),
+        keras.callbacks.CSVLogger(history_path, append=bool(epochs_done)),
+        # Last, so the files above are written before an epoch counts as done.
+        # The backup is deleted when the run finishes.
+        keras.callbacks.BackupAndRestore(backup_dir),
     ]
 
     print(
@@ -116,18 +140,20 @@ def train_cnn_gru(config_path="configs/cnn_gru.yaml", fake=False):
     )
 
     training_minutes = (time.time() - start) / 60
-    results = history.history
+    # history.csv holds every epoch, including any from before a resume.
+    results = read_history(history_path)
     best_epoch = int(np.argmin(results["val_loss"]))
     save_curves(results, output_dir / "curves.png")
 
     run_info = {
         "experiment_id": run_id,
         "fake_data": fake,
+        "resumed_after_epoch": epochs_done or None,
         "epochs_run": len(results["loss"]),
         "best_epoch": best_epoch + 1,
         "best_val_loss": float(results["val_loss"][best_epoch]),
         "best_val_accuracy": float(results["val_accuracy"][best_epoch]),
-        "training_minutes": training_minutes,
+        "training_minutes": training_minutes,  # this session only, if resumed
         "parameters": model.count_params(),
         "best_model": str(best_path),
         "tensorflow_version": tf.__version__,
