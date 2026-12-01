@@ -100,10 +100,20 @@ def train_cnn_gru(config_path="configs/cnn_gru.yaml", fake=False):
         gru_units=model_config["gru_units"],
         dense_units=model_config["dense_units"],
         dropout=model_config["dropout"],
+        frame_dropout=model_config.get("frame_dropout", 0.0),
         # Fake runs do not need an ImageNet weight download.
         pretrained=model_config["pretrained"] and not fake,
     )
-    compile_model(model, learning_rate=training_config["learning_rate"])
+    learning_rate = training_config["learning_rate"]
+    if training_config.get("lr_schedule") == "cosine":
+        # Lower the learning rate smoothly to 0 over the full epoch budget.
+        # The step count is part of the optimizer state, so a resumed run
+        # carries on from the right point in the schedule.
+        steps_per_epoch = int(train_data.cardinality())
+        learning_rate = keras.optimizers.schedules.CosineDecay(
+            learning_rate, decay_steps=epochs * steps_per_epoch
+        )
+    compile_model(model, learning_rate=learning_rate)
 
     callbacks = [
         keras.callbacks.ModelCheckpoint(
