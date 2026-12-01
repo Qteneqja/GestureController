@@ -1,0 +1,27 @@
+# Phase 3 fairness run: the CNN baseline on all 23,786 training videos.
+# Same settings as CNN EXP-006 (configs/cnn.yaml); only the number of training
+# videos changes. Needed only if the CNN-GRU on all videos (P3-LC-ALL) is
+# chosen: then both models in the final comparison train on the same data.
+
+experiment_id: "P3-CNN-ALL"
+
+data_config: "configs/data.yaml"
+class_mapping: "config/gesture_classes.json"
+
+model:
+  aggregation: "features"
+  backbone: "mobilenet"
+  filters: [16, 32, 64, 128]   # small backbone only; unused with mobilenet
+  dense_units: 128
+  dropout: 0.3
+
+training:
+  learning_rate: 0.0001
+  epochs: 20
+  early_stopping_patience: 6
+  seed: 42
+  train_limit: null        # null = all 23,786 training videos
+  validation_limit: null   # null = all 5,946 validation videos
+
+output_dir: "experiments/phase3"
+checkpoint_dir: "checkpoints"
