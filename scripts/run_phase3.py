@@ -1,0 +1,128 @@
+"""Run all Phase 3 CNN-GRU training runs, most important first.
+
+Run from the project root, after pointing frames_folder in configs/data.yaml
+at your extracted Jester frames:
+
+    python scripts/run_phase3.py            # everything still to do
+    python scripts/run_phase3.py --list     # show the runs and their status
+    python scripts/run_phase3.py --only P3-LC-ALL P3-SEED-2
+
+Safe to stop and start again: finished runs are skipped, and a run that was
+cut off carries on from its last finished epoch. Each run's output is also
+saved to experiments/phase3/<experiment_id>/train.log.
+"""
+
+import argparse
+import csv
+import subprocess
+import sys
+from pathlib import Path
+
+import yaml
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+TRAINER = PROJECT_ROOT / "src/gesture_recognition/training/train_cnn_gru.py"
+
+# Most important first, so stopping early still answers the main questions.
+RUNS = [
+    "lc_all.yaml",       # Q1: all 23,786 training videos
+    "lr_cosine.yaml",    # Q2: lower the learning rate over time
+    "dropout_05.yaml",   # Q2: more dropout at the end
+    "frame_dropout_05.yaml",  # Q2: dropout earlier, before the GRU
+    "seed_2.yaml",       # run-to-run spread (with EXP-003)
+    "seed_3.yaml",       # run-to-run spread (with EXP-003)
+    "lc_16000.yaml",     # learning curve
+    "lc_4000.yaml",      # learning curve
+]
+
+
+def load_yaml(path):
+    with open(PROJECT_ROOT / path, encoding="utf-8") as file:
+        return yaml.safe_load(file)
+
+
+def run_status(config):
+    """'done', 'cut off' (will resume) or 'to do'."""
+    run_dir = PROJECT_ROOT / config["output_dir"] / config["experiment_id"]
+    if (run_dir / "backup").exists():
+        return "cut off"
+    return "done" if (run_dir / "run_info.json").exists() else "to do"
+
+
+def check_gpu():
+    import tensorflow as tf
+
+    gpus = tf.config.list_physical_devices("GPU")
+    print("TensorFlow", tf.__version__, "| GPU:", gpus or "NONE")
+    return bool(gpus)
+
+
+def missing_frames(data_config, train_videos):
+    """Video folders without frames among the first train_videos and all validation."""
+    frames = Path(data_config["frames_folder"])
+    missing = []
+    for split, limit in [("train", train_videos), ("validation", None)]:
+        with open(PROJECT_ROOT / data_config[f"{split}_csv"], encoding="utf-8", newline="") as file:
+            ids = [row["video_id"] for row in csv.DictReader(file)][:limit]
+        missing += [i for i in ids if not any((frames / i).glob("*.jpg"))]
+    return missing
+
+
+def train(config_path, config):
+    """Run one training and copy its output into the run's train.log."""
+    run_dir = PROJECT_ROOT / config["output_dir"] / config["experiment_id"]
+    run_dir.mkdir(parents=True, exist_ok=True)
+    command = [sys.executable, "-u", str(TRAINER), "--config", str(config_path)]
+    with open(run_dir / "train.log", "ab") as log:
+        process = subprocess.Popen(command, cwd=PROJECT_ROOT,
+                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        for line in process.stdout:
+            sys.stdout.buffer.write(line)
+            sys.stdout.flush()
+            log.write(line)
+    return process.wait()
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Run the Phase 3 training runs.")
+    parser.add_argument("--list", action="store_true", help="show the runs and stop")
+    parser.add_argument("--only", nargs="+", metavar="ID", help="run only these experiment IDs")
+    parser.add_argument("--allow-cpu", action="store_true", help="run without a GPU (very slow)")
+    args = parser.parse_args()
+
+    runs = [(f"configs/phase3/{name}", load_yaml(f"configs/phase3/{name}")) for name in RUNS]
+    if args.only:
+        runs = [(path, cfg) for path, cfg in runs if cfg["experiment_id"] in args.only]
+
+    for path, cfg in runs:
+        limit = cfg["training"]["train_limit"] or "all"
+        print(f"{cfg['experiment_id']:20} {run_status(cfg):8} train videos: {limit:<6} {path}")
+    if args.list:
+        return
+
+    if not check_gpu() and not args.allow_cpu:
+        sys.exit("No GPU found. TensorFlow only sees a GPU on Linux or WSL2, not plain Windows.")
+
+    to_run = [(path, cfg) for path, cfg in runs if run_status(cfg) != "done"]
+    if not to_run:
+        print("All runs are done.")
+        return
+
+    # Check the frames once, for the largest training set needed.
+    data_config = load_yaml(to_run[0][1]["data_config"])
+    largest = max((cfg["training"]["train_limit"] or float("inf")) for _, cfg in to_run)
+    missing = missing_frames(data_config, None if largest == float("inf") else int(largest))
+    if missing:
+        sys.exit(f"{len(missing)} videos have no frames in {data_config['frames_folder']}, "
+                 f"e.g. {missing[:5]}. Fix frames_folder in configs/data.yaml.")
+
+    for path, cfg in to_run:
+        print(f"\n===== {cfg['experiment_id']} ({path}) =====", flush=True)
+        if train(path, cfg) != 0:
+            sys.exit(f"{cfg['experiment_id']} failed; see its train.log. "
+                     "Running this script again resumes it.")
+    print("\nAll Phase 3 runs finished.")
+
+
+if __name__ == "__main__":
+    main()
