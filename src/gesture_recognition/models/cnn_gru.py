@@ -17,7 +17,8 @@ def build_cnn_gru(
         gru_units = 64, # Number of units in the GRU layer
         dense_units = 128, # Number of units in the dense layer
         dropout = 0.3, # Dropout rate
-        pretrained = True # Whether to use a pretrained CNN for frame encoding
+        pretrained = True, # Whether to use a pretrained CNN for frame encoding
+        frame_dropout = 0.0 # Dropout on each frame's features before the GRU (0 = none)
 ):
     """Build a CNN-GRU model that makes one prediction per video.
 
@@ -42,6 +43,11 @@ def build_cnn_gru(
 
     # Apply the same CNN to every frame, preserving the frame order.
     x = layers.TimeDistributed(frame_encoder, name="encoded_frames")(inputs)
+
+    # Optional (Phase 3): dropout earlier in the network, on what the GRU reads.
+    # Only added when set, so models built without it are unchanged.
+    if frame_dropout > 0:
+        x = layers.Dropout(frame_dropout, name="frame_dropout")(x)
 
     # read the sequence of encoded frame, preserving the frame order.
     x = layers.GRU(gru_units, name="gru")(x)
