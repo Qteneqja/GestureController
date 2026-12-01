@@ -1,0 +1,188 @@
+{
+  "videos": 5946,
+  "macro_f1": 0.9239,
+  "macro_f1_ci95": [
+    0.9171,
+    0.9304
+  ],
+  "accuracy": 0.9243,
+  "accuracy_ci95": [
+    0.9176,
+    0.9309
+  ],
+  "bootstrap": {
+    "resamples": 2000,
+    "seed": 42
+  },
+  "per_class": [
+    {
+      "gesture": "Swiping Left",
+      "videos": 832,
+      "precision": 0.9163,
+      "recall": 0.9075,
+      "f1": 0.9118
+    },
+    {
+      "gesture": "Swiping Right",
+      "videos": 817,
+      "precision": 0.857,
+      "recall": 0.9168,
+      "f1": 0.8859
+    },
+    {
+      "gesture": "Sliding Two Fingers Left",
+      "videos": 858,
+      "precision": 0.9327,
+      "recall": 0.9207,
+      "f1": 0.9267
+    },
+    {
+      "gesture": "Sliding Two Fingers Right",
+      "videos": 841,
+      "precision": 0.9305,
+      "recall": 0.8751,
+      "f1": 0.902
+    },
+    {
+      "gesture": "Thumb Up",
+      "videos": 875,
+      "precision": 0.9486,
+      "recall": 0.9074,
+      "f1": 0.9276
+    },
+    {
+      "gesture": "Stop Sign",
+      "videos": 867,
+      "precision": 0.9622,
+      "recall": 0.97,
+      "f1": 0.9661
+    },
+    {
+      "gesture": "No gesture",
+      "videos": 856,
+      "precision": 0.9244,
+      "recall": 0.9708,
+      "f1": 0.947
+    }
+  ],
+  "errors": {
+    "total_errors": 450,
+    "direction_errors": 38,
+    "hand_shape_errors": 207,
+    "direction_share_of_errors": 0.0844,
+    "hand_shape_share_of_errors": 0.46,
+    "top_mixups": [
+      {
+        "true": "Sliding Two Fingers Right",
+        "predicted": "Swiping Right",
+        "videos": 79
+      },
+      {
+        "true": "Swiping Left",
+        "predicted": "Sliding Two Fingers Left",
+        "videos": 43
+      },
+      {
+        "true": "Swiping Right",
+        "predicted": "Sliding Two Fingers Right",
+        "videos": 43
+      },
+      {
+        "true": "Sliding Two Fingers Left",
+        "predicted": "Swiping Left",
+        "videos": 42
+      },
+      {
+        "true": "Thumb Up",
+        "predicted": "No gesture",
+        "videos": 28
+      }
+    ]
+  },
+  "confusion_matrix": [
+    [
+      755,
+      16,
+      43,
+      2,
+      4,
+      3,
+      9
+    ],
+    [
+      9,
+      749,
+      0,
+      43,
+      3,
+      6,
+      7
+    ],
+    [
+      42,
+      5,
+      790,
+      5,
+      7,
+      1,
+      8
+    ],
+    [
+      0,
+      79,
+      8,
+      736,
+      12,
+      2,
+      4
+    ],
+    [
+      16,
+      12,
+      4,
+      4,
+      794,
+      17,
+      28
+    ],
+    [
+      2,
+      7,
+      1,
+      1,
+      3,
+      841,
+      12
+    ],
+    [
+      0,
+      6,
+      1,
+      0,
+      14,
+      4,
+      831
+    ]
+  ],
+  "split": "validation",
+  "frames_per_clip": 16,
+  "image_size": [
+    112,
+    112
+  ],
+  "model_size": {
+    "parameters": 969063,
+    "file_mb": 12.24,
+    "sha256": "9a15707e94a42d6c0e142dfb44d0634b72f9cffa70a18d307db94186e4d94b6c"
+  },
+  "run_info": {
+    "date_utc": "2026-11-30T05:03:57+00:00",
+    "git_commit": "2e8afe5",
+    "git_uncommitted_changes": true,
+    "model_path": "checkpoints/cnn_gru_EXP-002_continuation-01_best.keras",
+    "python": "3.13.7",
+    "tensorflow": "2.21.0",
+    "keras": "3.15.1",
+    "machine": "Windows 11, Intel64 Family 6 Model 142 Stepping 12, GenuineIntel"
+  }
+}

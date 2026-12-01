@@ -25,6 +25,16 @@ def test_predictions_are_probabilities():
     assert np.all(probabilities <= 1)
     assert np.allclose(probabilities.sum(axis=1), 1.0, atol=1e-5)
 
+# Frame dropout is only added when asked for, so default models are unchanged
+def test_frame_dropout_is_optional():
+    default = build_cnn_gru(pretrained=False)
+    with_dropout = build_cnn_gru(pretrained=False, frame_dropout=0.5)
+
+    assert "frame_dropout" not in [layer.name for layer in default.layers]
+    assert with_dropout.get_layer("frame_dropout").rate == 0.5
+    # Dropout has no weights, so the parameter count stays the same.
+    assert with_dropout.count_params() == default.count_params()
+
 # Test that the saved model can be loaded and produces the same predictions
 def test_saved_model_can_be_loaded(tmp_path):
     model = build_cnn_gru(pretrained=False)

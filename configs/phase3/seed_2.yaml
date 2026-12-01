@@ -1,0 +1,25 @@
+# Phase 3 run-to-run spread: EXP-003's exact settings with a different random
+# seed. With EXP-003 (seed 42) and P3-SEED-3, this measures how much scores
+# move between identical runs, so we can tell real improvements from noise.
+
+experiment_id: "P3-SEED-2"
+
+data_config: "configs/data.yaml"
+class_mapping: "config/gesture_classes.json"
+
+model:
+  gru_units: 64
+  dense_units: 128
+  dropout: 0.3
+  pretrained: true
+
+training:
+  learning_rate: 0.0001
+  epochs: 20
+  early_stopping_patience: 6
+  seed: 2
+  train_limit: 8000
+  validation_limit: null   # null = all 5,946 validation videos
+
+output_dir: "experiments/phase3"
+checkpoint_dir: "checkpoints"

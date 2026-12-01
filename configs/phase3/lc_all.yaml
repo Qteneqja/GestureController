@@ -1,0 +1,26 @@
+# Phase 3 learning curve: does more training data help?
+# Same settings as CNN-GRU EXP-003; only the number of training videos changes.
+# Points: 4,000 / 8,000 (EXP-003 itself) / 16,000 / 23,786 (all).
+# This is the "all of them" run from the first Phase 3 question.
+
+experiment_id: "P3-LC-ALL"
+
+data_config: "configs/data.yaml"
+class_mapping: "config/gesture_classes.json"
+
+model:
+  gru_units: 64
+  dense_units: 128
+  dropout: 0.3
+  pretrained: true
+
+training:
+  learning_rate: 0.0001
+  epochs: 20
+  early_stopping_patience: 6
+  seed: 42
+  train_limit: null        # null = all 23,786 training videos
+  validation_limit: null   # null = all 5,946 validation videos
+
+output_dir: "experiments/phase3"
+checkpoint_dir: "checkpoints"

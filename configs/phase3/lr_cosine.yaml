@@ -1,0 +1,26 @@
+# Phase 3, question 2 (less overfitting): lower the learning rate over time.
+# Same settings as CNN-GRU EXP-003 (8,000 videos); only the learning rate
+# changes: cosine decay from 1e-4 down to 0 over the 20-epoch budget.
+
+experiment_id: "P3-LR-COSINE"
+
+data_config: "configs/data.yaml"
+class_mapping: "config/gesture_classes.json"
+
+model:
+  gru_units: 64
+  dense_units: 128
+  dropout: 0.3
+  pretrained: true
+
+training:
+  learning_rate: 0.0001
+  lr_schedule: cosine     # constant if left out
+  epochs: 20
+  early_stopping_patience: 6
+  seed: 42
+  train_limit: 8000
+  validation_limit: null   # null = all 5,946 validation videos
+
+output_dir: "experiments/phase3"
+checkpoint_dir: "checkpoints"

@@ -1,0 +1,21 @@
+video_id,true_id,predicted_id,confidence,true,predicted
+9142,1,5,0.9994,Swiping Right,Stop Sign
+65638,0,2,0.9991,Swiping Left,Sliding Two Fingers Left
+10799,1,0,0.9983,Swiping Right,Swiping Left
+60629,3,2,0.9981,Sliding Two Fingers Right,Sliding Two Fingers Left
+499,3,2,0.9979,Sliding Two Fingers Right,Sliding Two Fingers Left
+5940,0,2,0.9979,Swiping Left,Sliding Two Fingers Left
+4728,0,2,0.9976,Swiping Left,Sliding Two Fingers Left
+5886,6,5,0.9976,No gesture,Stop Sign
+43434,0,5,0.9974,Swiping Left,Stop Sign
+145436,6,4,0.997,No gesture,Thumb Up
+3341,4,5,0.9966,Thumb Up,Stop Sign
+129682,0,2,0.9966,Swiping Left,Sliding Two Fingers Left
+96832,1,3,0.9962,Swiping Right,Sliding Two Fingers Right
+13326,3,1,0.9955,Sliding Two Fingers Right,Swiping Right
+58442,6,4,0.9954,No gesture,Thumb Up
+19271,4,5,0.9952,Thumb Up,Stop Sign
+57168,3,1,0.9952,Sliding Two Fingers Right,Swiping Right
+25100,4,6,0.9951,Thumb Up,No gesture
+104623,3,4,0.9951,Sliding Two Fingers Right,Thumb Up
+67588,3,2,0.9928,Sliding Two Fingers Right,Sliding Two Fingers Left
