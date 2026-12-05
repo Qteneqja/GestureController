@@ -9,5 +9,5 @@
 __pycache__/
 *.pyc
 
-# Trained models
-/checkpoints/
+# Local copy of the runtime code
+/checkpoints/local_runtime_code/
