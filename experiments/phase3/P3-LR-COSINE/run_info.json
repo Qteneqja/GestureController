@@ -1,0 +1,49 @@
+{
+  "experiment_id": "P3-LR-COSINE",
+  "fake_data": false,
+  "resumed_after_epoch": 9,
+  "epochs_run": 16,
+  "best_epoch": 10,
+  "best_val_loss": 0.2555999755859375,
+  "best_val_accuracy": 0.9186007380485535,
+  "training_minutes": 141.28805557489395,
+  "parameters": 677863,
+  "best_model": "checkpoints/cnn_gru_P3-LR-COSINE.keras",
+  "tensorflow_version": "2.21.0",
+  "keras_version": "3.15.1",
+  "settings": {
+    "experiment_id": "P3-LR-COSINE",
+    "data_config": "configs/data.yaml",
+    "class_mapping": "config/gesture_classes.json",
+    "model": {
+      "gru_units": 64,
+      "dense_units": 128,
+      "dropout": 0.3,
+      "pretrained": true
+    },
+    "training": {
+      "learning_rate": 0.0001,
+      "lr_schedule": "cosine",
+      "epochs": 20,
+      "early_stopping_patience": 6,
+      "seed": 42,
+      "train_limit": 8000,
+      "validation_limit": null
+    },
+    "output_dir": "experiments/phase3",
+    "checkpoint_dir": "checkpoints"
+  },
+  "data_settings": {
+    "frames_folder": "/content/jester_frames",
+    "train_csv": "data/splits/train.csv",
+    "validation_csv": "data/splits/validation.csv",
+    "test_csv": "data/splits/test.csv",
+    "class_mapping": "config/gesture_classes.json",
+    "num_frames": 16,
+    "image_size": [
+      112,
+      112
+    ],
+    "batch_size": 8
+  }
+}
