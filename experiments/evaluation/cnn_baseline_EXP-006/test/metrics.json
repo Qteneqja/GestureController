@@ -1,0 +1,188 @@
+{
+  "videos": 3623,
+  "macro_f1": 0.7269,
+  "macro_f1_ci95": [
+    0.7123,
+    0.7398
+  ],
+  "accuracy": 0.7339,
+  "accuracy_ci95": [
+    0.7185,
+    0.7474
+  ],
+  "bootstrap": {
+    "resamples": 2000,
+    "seed": 42
+  },
+  "per_class": [
+    {
+      "gesture": "Swiping Left",
+      "videos": 494,
+      "precision": 0.6114,
+      "recall": 0.5668,
+      "f1": 0.5882
+    },
+    {
+      "gesture": "Swiping Right",
+      "videos": 486,
+      "precision": 0.5624,
+      "recall": 0.6214,
+      "f1": 0.5904
+    },
+    {
+      "gesture": "Sliding Two Fingers Left",
+      "videos": 519,
+      "precision": 0.5879,
+      "recall": 0.5414,
+      "f1": 0.5637
+    },
+    {
+      "gesture": "Sliding Two Fingers Right",
+      "videos": 516,
+      "precision": 0.596,
+      "recall": 0.5775,
+      "f1": 0.5866
+    },
+    {
+      "gesture": "Thumb Up",
+      "videos": 539,
+      "precision": 0.9038,
+      "recall": 0.8887,
+      "f1": 0.8962
+    },
+    {
+      "gesture": "Stop Sign",
+      "videos": 536,
+      "precision": 0.9669,
+      "recall": 0.9272,
+      "f1": 0.9467
+    },
+    {
+      "gesture": "No gesture",
+      "videos": 533,
+      "precision": 0.8614,
+      "recall": 0.9794,
+      "f1": 0.9166
+    }
+  ],
+  "errors": {
+    "total_errors": 964,
+    "direction_errors": 621,
+    "hand_shape_errors": 76,
+    "direction_share_of_errors": 0.6442,
+    "hand_shape_share_of_errors": 0.0788,
+    "top_mixups": [
+      {
+        "true": "Sliding Two Fingers Left",
+        "predicted": "Sliding Two Fingers Right",
+        "videos": 176
+      },
+      {
+        "true": "Swiping Left",
+        "predicted": "Swiping Right",
+        "videos": 168
+      },
+      {
+        "true": "Sliding Two Fingers Right",
+        "predicted": "Sliding Two Fingers Left",
+        "videos": 148
+      },
+      {
+        "true": "Swiping Right",
+        "predicted": "Swiping Left",
+        "videos": 129
+      },
+      {
+        "true": "Sliding Two Fingers Right",
+        "predicted": "Swiping Right",
+        "videos": 31
+      }
+    ]
+  },
+  "confusion_matrix": [
+    [
+      280,
+      168,
+      17,
+      8,
+      7,
+      4,
+      10
+    ],
+    [
+      129,
+      302,
+      13,
+      13,
+      6,
+      4,
+      19
+    ],
+    [
+      15,
+      29,
+      281,
+      176,
+      10,
+      1,
+      7
+    ],
+    [
+      15,
+      31,
+      148,
+      298,
+      10,
+      1,
+      13
+    ],
+    [
+      9,
+      5,
+      13,
+      4,
+      479,
+      2,
+      27
+    ],
+    [
+      10,
+      2,
+      4,
+      1,
+      14,
+      497,
+      8
+    ],
+    [
+      0,
+      0,
+      2,
+      0,
+      4,
+      5,
+      522
+    ]
+  ],
+  "split": "test",
+  "frames_per_clip": 16,
+  "image_size": [
+    112,
+    112
+  ],
+  "model_size": {
+    "parameters": 575079,
+    "file_mb": 7.51,
+    "sha256": "93833ca35a0933998243b3e132b0fef6a3b04796f98e4f5daa0088390490dafd"
+  },
+  "run_info": {
+    "date_utc": "2026-12-05T12:36:02+00:00",
+    "git_commit": "8a9100f",
+    "git_uncommitted_changes": false,
+    "model_path": "checkpoints/cnn_baseline_EXP-006.keras",
+    "python": "3.13.7",
+    "tensorflow": "2.21.0",
+    "keras": "3.15.1",
+    "machine": "Windows 11, Intel64 Family 6 Model 142 Stepping 12, GenuineIntel"
+  }
+}
