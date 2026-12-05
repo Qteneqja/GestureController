@@ -1,0 +1,49 @@
+{
+  "experiment_id": "P3-FRAME-DROPOUT-05",
+  "fake_data": false,
+  "resumed_after_epoch": 8,
+  "epochs_run": 20,
+  "best_epoch": 19,
+  "best_val_loss": 0.23417940735816956,
+  "best_val_accuracy": 0.9320551753044128,
+  "training_minutes": 168.75624152024588,
+  "parameters": 677863,
+  "best_model": "checkpoints/cnn_gru_P3-FRAME-DROPOUT-05.keras",
+  "tensorflow_version": "2.21.0",
+  "keras_version": "3.15.1",
+  "settings": {
+    "experiment_id": "P3-FRAME-DROPOUT-05",
+    "data_config": "configs/data.yaml",
+    "class_mapping": "config/gesture_classes.json",
+    "model": {
+      "gru_units": 64,
+      "dense_units": 128,
+      "dropout": 0.3,
+      "frame_dropout": 0.5,
+      "pretrained": true
+    },
+    "training": {
+      "learning_rate": 0.0001,
+      "epochs": 20,
+      "early_stopping_patience": 6,
+      "seed": 42,
+      "train_limit": 8000,
+      "validation_limit": null
+    },
+    "output_dir": "experiments/phase3",
+    "checkpoint_dir": "checkpoints"
+  },
+  "data_settings": {
+    "frames_folder": "/content/jester_frames",
+    "train_csv": "data/splits/train.csv",
+    "validation_csv": "data/splits/validation.csv",
+    "test_csv": "data/splits/test.csv",
+    "class_mapping": "config/gesture_classes.json",
+    "num_frames": 16,
+    "image_size": [
+      112,
+      112
+    ],
+    "batch_size": 8
+  }
+}
