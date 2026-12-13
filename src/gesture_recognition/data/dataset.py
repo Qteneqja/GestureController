@@ -1,9 +1,23 @@
 import csv
+import os
 from pathlib import Path
 
 import numpy as np
 
 from .preprocessing import load_sequence
+
+# Set this environment variable to use a different frames folder without
+# editing configs/data.yaml, e.g. on another computer or on Colab.
+FRAMES_FOLDER_ENV = "JESTER_FRAMES_FOLDER"
+
+
+def frames_folder_from(settings):
+    """The extracted Jester frames folder.
+
+    JESTER_FRAMES_FOLDER wins when it is set; otherwise frames_folder from
+    the data settings (configs/data.yaml) is used.
+    """
+    return os.environ.get(FRAMES_FOLDER_ENV) or settings["frames_folder"]
 
 
 def read_split(csv_path):
@@ -93,7 +107,7 @@ def dataset_from_config(split, config_path="configs/data.yaml", seed=None):
 
     return make_tf_dataset(
         csv_path=settings[f"{split}_csv"],
-        frames_folder=settings["frames_folder"],
+        frames_folder=frames_folder_from(settings),
         batch_size=settings["batch_size"],
         training=(split == "train"),
         num_frames=settings["num_frames"],

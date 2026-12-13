@@ -1,4 +1,5 @@
 import csv
+import os
 from pathlib import Path
 
 # Find our project folder and prepared label files.
@@ -6,7 +7,9 @@ project_root = Path(__file__).resolve().parent.parent
 labels_folder = project_root / "data/processed"
 
 # Location of the extracted video folders on your computer.
-frames_folder = Path(r"C:\JesterData\frames\20bn-jester-v1")
+# Set JESTER_FRAMES_FOLDER to use a different folder without editing this file.
+frames_folder = Path(os.environ.get("JESTER_FRAMES_FOLDER")
+                     or r"C:\JesterData\frames\20bn-jester-v1")
 
 print("Image folder exists:", frames_folder.is_dir())
 

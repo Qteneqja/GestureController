@@ -14,6 +14,7 @@ saved to experiments/phase3/<experiment_id>/train.log.
 
 import argparse
 import csv
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -64,7 +65,8 @@ def check_gpu():
 
 def missing_frames(data_config, train_videos):
     """Video folders without frames among the first train_videos and all validation."""
-    frames = Path(data_config["frames_folder"])
+    # Same rule as dataset.frames_folder_from: the environment variable wins.
+    frames = Path(os.environ.get("JESTER_FRAMES_FOLDER") or data_config["frames_folder"])
     missing = []
     for split, limit in [("train", train_videos), ("validation", None)]:
         with open(PROJECT_ROOT / data_config[f"{split}_csv"], encoding="utf-8", newline="") as file:
@@ -120,8 +122,9 @@ def main():
     largest = max((cfg["training"]["train_limit"] or float("inf")) for _, cfg, _ in to_run)
     missing = missing_frames(data_config, None if largest == float("inf") else int(largest))
     if missing:
-        sys.exit(f"{len(missing)} videos have no frames in {data_config['frames_folder']}, "
-                 f"e.g. {missing[:5]}. Fix frames_folder in configs/data.yaml.")
+        folder = os.environ.get("JESTER_FRAMES_FOLDER") or data_config["frames_folder"]
+        sys.exit(f"{len(missing)} videos have no frames in {folder}, e.g. {missing[:5]}. "
+                 "Fix frames_folder in configs/data.yaml or set JESTER_FRAMES_FOLDER.")
 
     for path, cfg, trainer in to_run:
         print(f"\n===== {cfg['experiment_id']} ({path}) =====", flush=True)

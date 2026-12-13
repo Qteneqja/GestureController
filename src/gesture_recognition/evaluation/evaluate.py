@@ -129,7 +129,7 @@ def evaluate_model(model_path, split, output_dir, data_config="configs/data.yaml
 
     import keras
     import yaml
-    from src.gesture_recognition.data.dataset import make_tf_dataset
+    from src.gesture_recognition.data.dataset import frames_folder_from, make_tf_dataset
 
     with open(data_config, encoding="utf-8") as file:
         data_cfg = yaml.safe_load(file)
@@ -142,7 +142,7 @@ def evaluate_model(model_path, split, output_dir, data_config="configs/data.yaml
 
     # training=False: no augmentation and no shuffling, so clips arrive in
     # the CSV's order and each prediction can be matched to its video ID.
-    dataset = make_tf_dataset(split_csv, data_cfg["frames_folder"],
+    dataset = make_tf_dataset(split_csv, frames_folder_from(data_cfg),
                               batch_size=data_cfg["batch_size"], training=False,
                               num_frames=num_frames, image_size=image_size)
     if limit:

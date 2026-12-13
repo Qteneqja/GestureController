@@ -100,3 +100,17 @@ def test_augmented_values_stay_between_0_and_1(fake_split):
                               num_frames=4, image_size=SIZE, seed=3)
     clips, _ = clips_and_labels(dataset)
     assert clips.min() >= 0.0 and clips.max() <= 1.0
+
+
+def test_frames_folder_comes_from_settings_by_default(monkeypatch):
+    from src.gesture_recognition.data.dataset import frames_folder_from
+
+    monkeypatch.delenv("JESTER_FRAMES_FOLDER", raising=False)
+    assert frames_folder_from({"frames_folder": "C:/JesterData/frames"}) == "C:/JesterData/frames"
+
+
+def test_frames_folder_environment_variable_wins(monkeypatch):
+    from src.gesture_recognition.data.dataset import frames_folder_from
+
+    monkeypatch.setenv("JESTER_FRAMES_FOLDER", "/content/jester_frames")
+    assert frames_folder_from({"frames_folder": "C:/JesterData/frames"}) == "/content/jester_frames"

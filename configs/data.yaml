@@ -1,4 +1,6 @@
 # Location of the extracted video folders on this computer.
+# On another computer, either edit this line or set the environment variable
+# JESTER_FRAMES_FOLDER, which takes priority over this value.
 frames_folder: "C:/JesterData/frames/20bn-jester-v1"
 
 # Shared split files and gesture labels.

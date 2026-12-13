@@ -129,6 +129,7 @@ def run_threshold(args):
 
 def run_mistakes(args):
     import yaml
+    from src.gesture_recognition.data.dataset import frames_folder_from
     from src.gesture_recognition.training.analyze_cnn import load_class_names
 
     with open(args.data_config, encoding="utf-8") as file:
@@ -143,7 +144,7 @@ def run_mistakes(args):
         writer.writeheader()
         writer.writerows(mistakes)
     model_name = predictions.parent.parent.name
-    save_mistake_sheet(mistakes[:args.sheet], data_cfg["frames_folder"],
+    save_mistake_sheet(mistakes[:args.sheet], frames_folder_from(data_cfg),
                        output / "worst_mistakes.png",
                        f"{model_name}: most confident mistakes ({predictions.parent.name})")
 
