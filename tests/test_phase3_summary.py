@@ -60,3 +60,10 @@ def test_training_signs_read_the_best_epoch_and_loss_gap():
     assert signs["best_epoch"] == 3          # counted from 1
     assert signs["epochs_run"] == 4
     assert signs["loss_gap"] == pytest.approx(0.15)
+
+
+def test_empty_history_of_a_stopped_run_has_no_training_signs(tmp_path):
+    # P3-LC-ALL was stopped before its first epoch ended: history.csv is empty.
+    empty = tmp_path / "history.csv"
+    empty.write_text("", encoding="utf-8")
+    assert training_signs(stitch_histories([empty])) == {}

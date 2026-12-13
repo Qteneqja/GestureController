@@ -43,7 +43,12 @@ def training_signs(history):
         which is the checkpoint we keep. Later than about 11 = improving longer.
     loss_gap: validation loss minus training loss at that epoch. Smaller =
         the model fits the training videos less tightly than the new ones.
+
+    A run stopped before its first epoch ended leaves an empty history.csv
+    (P3-LC-ALL); it has no training signs, so nothing is returned.
     """
+    if not history.get("val_loss"):
+        return {}
     best = int(np.argmin(history["val_loss"]))
     return {
         "best_epoch": best + 1,
