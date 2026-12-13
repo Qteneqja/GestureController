@@ -112,7 +112,7 @@ per-class errors, model size and inference speed before choosing a checkpoint.
 The held-out test split was not used.
 
 The best EXP-003 checkpoint is
-`cnn_gru_EXP-003-retry-01-continuation-01_best.keras`; it remains outside Git.
+`cnn_gru_EXP-003-retry-01-continuation-01_best.keras`, now in Git.
 The local continuation's `curves.png` shows only epochs 17–20, with its
 horizontal axis restarting at 1. Its history retains zero-based epoch numbers.
 The [combined EXP-003 history](EXP-003/EXP-003_history.csv) and
@@ -147,7 +147,7 @@ the training sample order and random augmentations may also differ.
 
 The held-out test split was not used. Webcam integration would need to supply
 8-frame sequences if EXP-004 were selected. The best checkpoint is
-`cnn_gru_EXP-004.keras`, kept outside Git.
+`cnn_gru_EXP-004.keras`, now in Git.
 
 ## Validation error analysis: EXP-002 and EXP-003
 
@@ -194,7 +194,7 @@ and investigate before interpreting the small difference as an improvement.
 - `EXP-004/`: 8-frame run settings, provenance, history, curves and run info.
 - `combine_histories.py`: regenerates the combined histories and curves from
   the original CSVs without modifying the source records; requires Matplotlib.
-- Best checkpoint: `cnn_gru_EXP-001.keras`, saved outside Git and shared
+- Best checkpoint: `cnn_gru_EXP-001.keras`, now in Git. It was first shared
   separately. The original Colab run saved it under Google Drive's
   `GestureController/checkpoints/` folder.
 

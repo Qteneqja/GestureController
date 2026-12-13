@@ -26,7 +26,7 @@ clip (16, 112, 112, 3)
 | Input | 16 frames, 112x112 RGB, values 0 to 1 |
 | Output | 7 probabilities (see `config/gesture_classes.json`) |
 | Parameters | 575,079 total, 560,999 trainable |
-| Saved model | `checkpoints/cnn_baseline_EXP-006.keras` (not in Git, shared directly) |
+| Saved model | `checkpoints/cnn_baseline_EXP-006.keras` (in Git) |
 
 ## Final settings (EXP-006)
 
