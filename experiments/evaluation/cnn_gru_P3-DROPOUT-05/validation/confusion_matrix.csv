@@ -1,0 +1,8 @@
+true \ predicted,Swiping Left,Swiping Right,Sliding Two Fingers Left,Sliding Two Fingers Right,Thumb Up,Stop Sign,No gesture
+Swiping Left,745,15,53,3,2,9,5
+Swiping Right,11,735,1,54,3,6,7
+Sliding Two Fingers Left,42,5,792,5,5,1,8
+Sliding Two Fingers Right,2,47,8,770,7,2,5
+Thumb Up,8,5,11,11,810,8,22
+Stop Sign,4,0,0,0,10,844,9
+No gesture,7,1,2,1,8,4,833

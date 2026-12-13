@@ -1,0 +1,10 @@
+{
+  "model_a": "experiments/evaluation/cnn_baseline_EXP-006/test/predictions.csv",
+  "model_b": "experiments/evaluation/cnn_gru_P3-FRAME-DROPOUT-05/test/predictions.csv",
+  "videos": 3623,
+  "both_correct": 2585,
+  "only_a_correct": 74,
+  "only_b_correct": 777,
+  "both_wrong": 187,
+  "p_value": 1.1045162043858274e-148
+}

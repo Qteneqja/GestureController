@@ -1,0 +1,12 @@
+run,question,change,train_videos,macro_f1,ci_low,ci_high,accuracy,gain_points,outcome,best_epoch,epochs_run,loss_gap
+EXP-003,spread,"none (seed 42), the chosen CNN-GRU",8000,0.9267,0.92,0.9333,0.9272,,,14,20,0.12312157452106476
+P3-SEED-2,spread,seed 2,8000,0.9249,0.9184,0.9315,0.9253,,,14,20,0.10908278822898865
+P3-SEED-3,spread,seed 3,8000,0.9278,0.9212,0.9344,0.9284,,,14,20,0.09832759201526642
+P3-LC-4000,1,"4,000 training videos",4000,0.8876,0.8796,0.8956,0.888,-3.89,worse,20,20,0.2645614668726921
+P3-LC-16000,1,"16,000 training videos",16000,,,,,,,,,
+P3-LC-ALL,1,"all 23,786 training videos",23786,,,,,,,,,
+P3-LR-COSINE,2,learning rate lowered to 0 (cosine),8000,0.9183,0.9112,0.9252,0.9189,-0.82,worse,10,16,0.060596346855163574
+P3-DROPOUT-05,2,dropout 0.5 at the end (was 0.3),8000,0.9294,0.9227,0.9357,0.9299,0.29,better,14,20,0.05712863802909851
+P3-FRAME-DROPOUT-05,2,dropout 0.5 before the GRU,8000,0.9319,0.9254,0.9384,0.9324,0.54,better,19,20,0.12220250815153122
+EXP-006,reference,"none, the chosen CNN",8000,0.7282,0.718,0.7385,0.7334,,,11,17,0.10407179594039917
+P3-CNN-ALL,fairness,"CNN on all 23,786 training videos",23786,,,,,,,,,
