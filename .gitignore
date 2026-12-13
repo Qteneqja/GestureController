@@ -5,9 +5,15 @@
 
 # Python environment and cache
 .venv/
-/requirements.txt
 __pycache__/
 *.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Trained models. The checkpoints already in Git (commit d45c04c) stay
+# tracked. New .keras files stay local unless added on purpose with
+#   git add -f checkpoints/<name>.keras
+/checkpoints/
 
 # Local copy of the runtime code
 /checkpoints/local_runtime_code/

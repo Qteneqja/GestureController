@@ -26,6 +26,7 @@ keras-tuner>=1.4.7,<2
 numpy>=1.26,<3
 pandas>=2.1,<4
 scikit-learn>=1.4,<2
+scipy>=1.10,<2          # McNemar's exact test (also installed by scikit-learn)
 
 # Images and video
 opencv-python>=4.9,<5
