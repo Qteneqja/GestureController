@@ -1,0 +1,7 @@
+time_s,source,label,command,confidence,enabled,fired,reason,model_ms
+1.469,model,No gesture,no_action,0.9987,0,0,disabled,8640.8
+11.5,model,No gesture,no_action,0.9712,0,0,disabled,176.5
+12.0,model,No gesture,no_action,0.9671,0,0,disabled,70.9
+12.516,model,No gesture,no_action,0.951,0,0,disabled,67.8
+13.078,model,No gesture,no_action,0.9378,0,0,disabled,67.0
+13.578,model,No gesture,no_action,0.9445,0,0,disabled,72.2

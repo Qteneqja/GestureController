@@ -1,0 +1,45 @@
+time_s,source,label,command,confidence,enabled,fired,reason,model_ms
+1.781,model,No gesture,no_action,0.8331,0,0,disabled,2894.2
+6.062,model,No gesture,no_action,0.975,1,0,no gesture,2942.6
+10.375,model,No gesture,no_action,0.9604,1,0,no gesture,72.6
+10.875,model,Thumb Up,start_presentation,0.6902,1,0,low confidence,81.8
+11.39,model,Sliding Two Fingers Right,next_tab,0.9921,1,1,ok,84.7
+12.859,model,Sliding Two Fingers Left,previous_tab,0.718,1,0,waiting for rest,76.5
+13.375,model,No gesture,no_action,0.9167,1,0,no gesture,75.0
+13.875,model,No gesture,no_action,0.9375,1,0,no gesture,78.0
+14.375,model,No gesture,no_action,0.9416,1,0,no gesture,81.1
+14.875,model,No gesture,no_action,0.9585,1,0,no gesture,88.9
+15.375,model,No gesture,no_action,0.9777,1,0,no gesture,89.1
+15.875,model,Thumb Up,start_presentation,0.9381,1,1,ok,84.4
+17.328,model,Sliding Two Fingers Right,next_tab,0.8795,1,0,waiting for rest,77.3
+17.843,model,Sliding Two Fingers Left,previous_tab,0.7836,1,0,waiting for rest,81.8
+18.343,model,No gesture,no_action,0.9911,1,0,no gesture,81.2
+18.843,model,No gesture,no_action,0.9786,1,0,no gesture,84.4
+19.343,model,No gesture,no_action,0.9648,1,0,no gesture,82.8
+19.859,model,No gesture,no_action,0.9749,1,0,no gesture,82.9
+20.359,model,No gesture,no_action,0.9793,1,0,no gesture,79.3
+20.859,model,No gesture,no_action,0.9684,1,0,no gesture,71.9
+21.359,model,Thumb Up,start_presentation,0.9083,1,1,ok,79.9
+22.812,model,Sliding Two Fingers Right,next_tab,0.8159,1,0,waiting for rest,72.9
+23.312,model,Sliding Two Fingers Left,previous_tab,0.5251,1,0,waiting for rest,82.3
+23.812,model,Sliding Two Fingers Right,next_tab,0.2993,1,0,waiting for rest,83.2
+24.312,model,No gesture,no_action,0.9651,1,0,no gesture,90.8
+24.812,model,No gesture,no_action,0.9739,1,0,no gesture,84.9
+25.328,model,No gesture,no_action,0.9791,1,0,no gesture,78.0
+25.828,model,No gesture,no_action,0.9782,1,0,no gesture,78.8
+26.328,model,Thumb Up,start_presentation,0.9935,1,1,ok,75.4
+27.781,model,Sliding Two Fingers Right,next_tab,0.972,1,0,waiting for rest,74.7
+28.281,model,Sliding Two Fingers Left,previous_tab,0.7944,1,0,waiting for rest,87.5
+28.797,model,No gesture,no_action,0.7938,1,0,no gesture,82.3
+29.297,model,No gesture,no_action,0.975,1,0,no gesture,75.8
+29.797,model,No gesture,no_action,0.9782,1,0,no gesture,77.4
+30.297,model,No gesture,no_action,0.9784,1,0,no gesture,76.7
+30.797,model,No gesture,no_action,0.9756,1,0,no gesture,83.6
+31.312,model,No gesture,no_action,0.6336,1,0,no gesture,83.5
+31.812,model,Sliding Two Fingers Right,next_tab,0.9611,1,1,ok,99.3
+33.297,model,Sliding Two Fingers Left,previous_tab,0.8942,1,0,waiting for rest,79.5
+33.797,model,No gesture,no_action,0.5476,1,0,no gesture,81.3
+34.312,model,No gesture,no_action,0.9614,1,0,no gesture,87.6
+34.812,model,No gesture,no_action,0.9464,1,0,no gesture,79.2
+35.312,model,No gesture,no_action,0.9583,1,0,no gesture,83.0
+35.812,model,No gesture,no_action,0.9319,1,0,no gesture,80.4
