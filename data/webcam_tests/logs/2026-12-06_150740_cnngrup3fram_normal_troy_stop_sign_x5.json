@@ -1,0 +1,18 @@
+{
+  "session": "cnngrup3fram_normal_troy_stop_sign_x5",
+  "started": "2026-12-06_150740",
+  "model_path": "checkpoints/cnn_gru_P3-FRAME-DROPOUT-05.keras",
+  "window_seconds": 1.5,
+  "predict_every_seconds": 0.5,
+  "confidence_threshold": 0.8,
+  "cooldown_seconds": 1.5,
+  "rearm_seconds": 0.5,
+  "mirror_model_input": false,
+  "dry_run": true,
+  "app": "streamlit",
+  "mode": "Test session",
+  "tester": "troy",
+  "condition": "normal",
+  "target_gesture": "stop_sign",
+  "tries": 5
+}

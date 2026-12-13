@@ -3,7 +3,7 @@
 
 # Trained model to load. Swap this path when a real model is ready.
 # The dummy model comes from: python scripts/make_dummy_model.py
-model_path: "checkpoints/cnn_baseline_EXP-004.keras"
+model_path: "checkpoints/cnn_gru_P3-FRAME-DROPOUT-05.keras"
 
 # Shared class list (owned by Member 1). Read only.
 class_mapping: "config/gesture_classes.json"
@@ -25,8 +25,8 @@ predict_every_seconds: 0.5
 # Safety controls
 confidence_threshold: 0.80   # ignore predictions below this
 cooldown_seconds: 1.5        # wait this long after a command before another
-start_enabled: false         # commands are off until you press E
-dry_run: true                # true = print commands only, never press keys
+start_enabled: true
+dry_run: true
 
 # Mirroring. The preview is mirrored so it feels natural to watch.
 # mirror_model_input decides what the MODEL sees. Test both once a real

@@ -1,0 +1,299 @@
+time_s,source,label,command,confidence,enabled,fired,reason,model_ms
+101.953,model,No gesture,no_action,0.9903,1,0,no gesture,19796.7
+210.734,model,No gesture,no_action,0.9908,1,0,no gesture,304.0
+213.781,model,No gesture,no_action,0.9703,1,0,no gesture,72.0
+214.281,model,No gesture,no_action,0.9676,1,0,no gesture,65.8
+214.781,model,No gesture,no_action,0.9819,1,0,no gesture,61.9
+215.281,model,No gesture,no_action,0.989,1,0,no gesture,64.9
+215.797,model,No gesture,no_action,0.9932,1,0,no gesture,56.8
+216.297,model,No gesture,no_action,0.994,1,0,no gesture,66.0
+216.797,model,No gesture,no_action,0.9943,1,0,no gesture,57.9
+217.313,model,No gesture,no_action,0.9944,1,0,no gesture,61.2
+217.813,model,No gesture,no_action,0.9941,1,0,no gesture,61.3
+218.313,model,No gesture,no_action,0.9941,1,0,no gesture,58.3
+218.828,model,No gesture,no_action,0.9945,1,0,no gesture,74.5
+219.328,model,No gesture,no_action,0.9946,1,0,no gesture,58.3
+219.828,model,No gesture,no_action,0.9938,1,0,no gesture,60.9
+220.344,model,No gesture,no_action,0.9942,1,0,no gesture,60.1
+220.844,model,No gesture,no_action,0.9944,1,0,no gesture,62.2
+221.359,model,No gesture,no_action,0.9934,1,0,no gesture,58.3
+221.859,model,No gesture,no_action,0.9895,1,0,no gesture,58.3
+222.375,model,No gesture,no_action,0.9811,1,0,no gesture,75.2
+222.875,model,No gesture,no_action,0.98,1,0,no gesture,79.9
+223.391,model,No gesture,no_action,0.9836,1,0,no gesture,57.6
+223.891,model,No gesture,no_action,0.9872,1,0,no gesture,63.2
+224.391,model,No gesture,no_action,0.9853,1,0,no gesture,71.0
+224.891,model,No gesture,no_action,0.9898,1,0,no gesture,60.0
+225.406,model,No gesture,no_action,0.9936,1,0,no gesture,60.4
+225.922,model,No gesture,no_action,0.9961,1,0,no gesture,73.8
+226.422,model,No gesture,no_action,0.9954,1,0,no gesture,67.6
+226.938,model,No gesture,no_action,0.9893,1,0,no gesture,64.5
+227.438,model,Thumb Up,start_presentation,0.7332,1,0,low confidence,70.5
+227.938,model,Thumb Up,start_presentation,0.8682,1,1,ok,69.8
+229.484,model,No gesture,no_action,0.4696,1,0,no gesture,103.2
+229.984,model,Thumb Up,start_presentation,0.4524,1,0,waiting for rest,83.4
+230.5,model,No gesture,no_action,0.4338,1,0,no gesture,82.3
+231.0,model,No gesture,no_action,0.3789,1,0,no gesture,69.8
+231.5,model,Stop Sign,pause_or_end_presentation,0.7378,1,0,low confidence,92.5
+232.0,model,Stop Sign,pause_or_end_presentation,0.8906,1,1,ok,96.1
+233.578,model,Stop Sign,pause_or_end_presentation,0.9473,1,0,waiting for rest,106.5
+234.078,model,Stop Sign,pause_or_end_presentation,0.9754,1,0,waiting for rest,120.4
+234.578,model,Stop Sign,pause_or_end_presentation,0.9695,1,0,waiting for rest,120.8
+235.078,model,Stop Sign,pause_or_end_presentation,0.975,1,0,waiting for rest,115.8
+235.594,model,Stop Sign,pause_or_end_presentation,0.7982,1,0,waiting for rest,102.6
+236.094,model,No gesture,no_action,0.8131,1,0,no gesture,78.7
+236.594,model,No gesture,no_action,0.9942,1,0,no gesture,73.9
+237.094,model,No gesture,no_action,0.9956,1,0,no gesture,96.7
+237.594,model,No gesture,no_action,0.9963,1,0,no gesture,76.5
+238.109,model,No gesture,no_action,0.9965,1,0,no gesture,78.1
+238.609,model,No gesture,no_action,0.9957,1,0,no gesture,60.9
+239.125,model,No gesture,no_action,0.9941,1,0,no gesture,66.1
+239.625,model,No gesture,no_action,0.9915,1,0,no gesture,62.4
+240.125,model,No gesture,no_action,0.9927,1,0,no gesture,70.3
+240.641,model,No gesture,no_action,0.9935,1,0,no gesture,67.1
+241.141,model,No gesture,no_action,0.9939,1,0,no gesture,79.3
+241.641,model,No gesture,no_action,0.9925,1,0,no gesture,79.8
+242.141,model,No gesture,no_action,0.9918,1,0,no gesture,92.1
+242.656,model,No gesture,no_action,0.9922,1,0,no gesture,89.9
+243.156,model,No gesture,no_action,0.993,1,0,no gesture,246.6
+243.672,model,No gesture,no_action,0.9936,1,0,no gesture,313.8
+244.219,model,No gesture,no_action,0.9938,1,0,no gesture,350.6
+252.828,model,No gesture,no_action,0.9914,1,0,no gesture,68.5
+253.328,model,No gesture,no_action,0.9916,1,0,no gesture,64.7
+253.844,model,No gesture,no_action,0.9916,1,0,no gesture,104.4
+254.344,model,No gesture,no_action,0.9929,1,0,no gesture,58.6
+254.859,model,No gesture,no_action,0.9941,1,0,no gesture,68.7
+255.375,model,No gesture,no_action,0.9946,1,0,no gesture,63.5
+255.875,model,No gesture,no_action,0.9949,1,0,no gesture,69.7
+256.391,model,No gesture,no_action,0.9947,1,0,no gesture,60.5
+256.891,model,Swiping Right,next_slide,0.9506,1,1,ok,58.3
+258.438,model,Swiping Right,next_slide,0.6901,1,0,waiting for rest,59.0
+258.953,model,No gesture,no_action,0.9965,1,0,no gesture,110.6
+259.453,model,No gesture,no_action,0.9971,1,0,no gesture,64.6
+259.969,model,No gesture,no_action,0.9942,1,0,no gesture,74.5
+260.469,model,No gesture,no_action,0.9947,1,0,no gesture,59.6
+260.969,model,No gesture,no_action,0.9948,1,0,no gesture,75.2
+261.484,model,No gesture,no_action,0.9948,1,0,no gesture,96.8
+261.984,model,No gesture,no_action,0.9944,1,0,no gesture,59.9
+262.5,model,No gesture,no_action,0.9941,1,0,no gesture,60.6
+263.0,model,No gesture,no_action,0.9925,1,0,no gesture,56.8
+263.5,model,No gesture,no_action,0.994,1,0,no gesture,57.7
+264.016,model,Stop Sign,pause_or_end_presentation,0.9019,1,1,ok,63.2
+265.578,model,No gesture,no_action,0.9925,1,0,no gesture,56.5
+266.078,model,No gesture,no_action,0.9958,1,0,no gesture,76.3
+266.578,model,No gesture,no_action,0.9949,1,0,no gesture,58.7
+267.094,model,No gesture,no_action,0.9916,1,0,no gesture,62.4
+267.609,model,No gesture,no_action,0.9907,1,0,no gesture,64.2
+268.109,model,No gesture,no_action,0.9909,1,0,no gesture,60.1
+268.609,model,No gesture,no_action,0.992,1,0,no gesture,56.9
+269.109,model,No gesture,no_action,0.9932,1,0,no gesture,64.5
+269.625,model,No gesture,no_action,0.9937,1,0,no gesture,57.8
+270.141,model,No gesture,no_action,0.9936,1,0,no gesture,58.0
+270.641,model,No gesture,no_action,0.9934,1,0,no gesture,63.1
+271.141,model,No gesture,no_action,0.9932,1,0,no gesture,57.4
+271.656,model,No gesture,no_action,0.9932,1,0,no gesture,58.9
+272.156,model,No gesture,no_action,0.9937,1,0,no gesture,57.0
+272.672,model,No gesture,no_action,0.9935,1,0,no gesture,71.0
+273.172,model,No gesture,no_action,0.9929,1,0,no gesture,90.0
+273.672,model,No gesture,no_action,0.992,1,0,no gesture,60.1
+274.188,model,No gesture,no_action,0.9922,1,0,no gesture,58.7
+274.703,model,No gesture,no_action,0.9925,1,0,no gesture,66.7
+275.203,model,No gesture,no_action,0.9924,1,0,no gesture,60.0
+275.719,model,No gesture,no_action,0.9924,1,0,no gesture,60.4
+276.234,model,No gesture,no_action,0.9925,1,0,no gesture,57.6
+276.734,model,No gesture,no_action,0.9929,1,0,no gesture,67.1
+277.25,model,No gesture,no_action,0.993,1,0,no gesture,56.7
+277.75,model,No gesture,no_action,0.993,1,0,no gesture,94.0
+278.266,model,No gesture,no_action,0.9928,1,0,no gesture,62.8
+278.766,model,No gesture,no_action,0.9927,1,0,no gesture,64.4
+279.266,model,No gesture,no_action,0.9928,1,0,no gesture,59.2
+279.781,model,No gesture,no_action,0.9929,1,0,no gesture,58.4
+280.281,model,No gesture,no_action,0.9928,1,0,no gesture,61.1
+280.781,model,No gesture,no_action,0.9927,1,0,no gesture,59.3
+281.297,model,No gesture,no_action,0.9928,1,0,no gesture,56.1
+281.813,model,No gesture,no_action,0.9929,1,0,no gesture,58.2
+282.313,model,No gesture,no_action,0.993,1,0,no gesture,60.4
+282.813,model,No gesture,no_action,0.9929,1,0,no gesture,61.2
+283.313,model,No gesture,no_action,0.993,1,0,no gesture,101.0
+283.828,model,No gesture,no_action,0.9926,1,0,no gesture,56.1
+284.328,model,No gesture,no_action,0.9945,1,0,no gesture,57.7
+284.844,model,No gesture,no_action,0.9834,1,0,no gesture,55.0
+285.344,model,No gesture,no_action,0.9897,1,0,no gesture,64.6
+285.859,model,No gesture,no_action,0.9935,1,0,no gesture,63.6
+286.359,model,No gesture,no_action,0.9959,1,0,no gesture,62.9
+286.859,model,No gesture,no_action,0.9959,1,0,no gesture,54.7
+287.375,model,No gesture,no_action,0.9903,1,0,no gesture,53.8
+287.875,model,Thumb Up,start_presentation,0.9995,1,1,ok,60.3
+289.422,model,Thumb Up,start_presentation,0.9996,1,0,waiting for rest,57.0
+289.938,model,Thumb Up,start_presentation,0.9989,1,0,waiting for rest,59.8
+290.453,model,Thumb Up,start_presentation,0.9809,1,0,waiting for rest,57.3
+290.953,model,No gesture,no_action,0.9907,1,0,no gesture,65.3
+291.453,model,No gesture,no_action,0.992,1,0,no gesture,59.3
+291.953,model,No gesture,no_action,0.992,1,0,no gesture,57.4
+292.469,model,No gesture,no_action,0.992,1,0,no gesture,54.2
+292.969,model,No gesture,no_action,0.9144,1,0,no gesture,57.8
+293.484,model,No gesture,no_action,0.9417,1,0,no gesture,60.4
+293.984,model,No gesture,no_action,0.9735,1,0,no gesture,60.2
+294.484,model,No gesture,no_action,0.9844,1,0,no gesture,60.2
+294.984,model,No gesture,no_action,0.9926,1,0,no gesture,82.5
+295.5,model,No gesture,no_action,0.9924,1,0,no gesture,69.4
+296.0,model,No gesture,no_action,0.9671,1,0,no gesture,62.0
+296.5,model,No gesture,no_action,0.9597,1,0,no gesture,82.4
+297.0,model,No gesture,no_action,0.9677,1,0,no gesture,59.2
+297.5,model,No gesture,no_action,0.977,1,0,no gesture,64.5
+298.016,model,No gesture,no_action,0.9909,1,0,no gesture,66.9
+298.516,model,No gesture,no_action,0.9927,1,0,no gesture,76.7
+299.016,model,No gesture,no_action,0.9959,1,0,no gesture,59.3
+299.531,model,No gesture,no_action,0.9975,1,0,no gesture,59.5
+300.031,model,No gesture,no_action,0.9974,1,0,no gesture,55.9
+300.531,model,No gesture,no_action,0.996,1,0,no gesture,57.2
+301.047,model,Stop Sign,pause_or_end_presentation,0.959,1,1,ok,56.4
+302.594,model,Thumb Up,start_presentation,0.8556,1,0,waiting for rest,57.6
+303.094,model,Thumb Up,start_presentation,0.491,1,0,waiting for rest,61.1
+303.594,model,No gesture,no_action,0.9933,1,0,no gesture,62.6
+304.094,model,No gesture,no_action,0.9919,1,0,no gesture,60.9
+304.609,model,No gesture,no_action,0.9704,1,0,no gesture,61.8
+305.109,model,Swiping Right,next_slide,0.5383,1,0,low confidence,65.1
+305.625,model,Swiping Right,next_slide,0.7285,1,0,low confidence,61.0
+306.125,model,Swiping Left,previous_slide,0.4271,1,0,low confidence,65.9
+306.625,model,No gesture,no_action,0.9889,1,0,no gesture,64.0
+307.125,model,Thumb Up,start_presentation,0.9887,1,1,ok,63.5
+308.672,model,Thumb Up,start_presentation,0.9997,1,0,waiting for rest,74.4
+309.172,model,Thumb Up,start_presentation,0.9984,1,0,waiting for rest,61.3
+309.688,model,No gesture,no_action,0.9914,1,0,no gesture,62.4
+310.188,model,No gesture,no_action,0.9908,1,0,no gesture,66.6
+310.703,model,No gesture,no_action,0.9902,1,0,no gesture,60.4
+311.203,model,No gesture,no_action,0.761,1,0,no gesture,58.5
+311.703,model,Swiping Right,next_slide,0.328,1,0,low confidence,60.6
+312.219,model,Swiping Right,next_slide,0.3807,1,0,low confidence,57.9
+312.719,model,No gesture,no_action,0.4445,1,0,no gesture,63.3
+313.219,model,No gesture,no_action,0.9753,1,0,no gesture,62.1
+313.719,model,No gesture,no_action,0.9802,1,0,no gesture,58.7
+314.234,model,No gesture,no_action,0.9874,1,0,no gesture,59.1
+314.734,model,No gesture,no_action,0.9898,1,0,no gesture,55.6
+315.234,model,Stop Sign,pause_or_end_presentation,0.7468,1,0,low confidence,58.2
+315.75,model,Swiping Right,next_slide,0.4515,1,0,low confidence,62.2
+316.25,model,Sliding Two Fingers Left,previous_tab,0.3341,1,0,low confidence,59.0
+316.75,model,Sliding Two Fingers Left,previous_tab,0.9181,1,1,ok,59.2
+318.297,model,Thumb Up,start_presentation,0.9928,1,0,waiting for rest,58.6
+318.813,model,Thumb Up,start_presentation,0.9974,1,0,waiting for rest,64.5
+319.313,model,Thumb Up,start_presentation,0.9944,1,0,waiting for rest,65.9
+319.828,model,Thumb Up,start_presentation,0.8552,1,0,waiting for rest,59.0
+320.328,model,No gesture,no_action,0.9667,1,0,no gesture,83.4
+320.828,model,No gesture,no_action,0.9765,1,0,no gesture,61.3
+321.328,model,No gesture,no_action,0.9915,1,0,no gesture,59.2
+321.828,model,No gesture,no_action,0.9913,1,0,no gesture,62.7
+322.344,model,No gesture,no_action,0.9914,1,0,no gesture,66.5
+322.844,model,No gesture,no_action,0.9926,1,0,no gesture,58.4
+323.344,model,No gesture,no_action,0.9936,1,0,no gesture,74.8
+323.859,model,No gesture,no_action,0.994,1,0,no gesture,67.0
+324.359,model,No gesture,no_action,0.9919,1,0,no gesture,61.4
+324.875,model,No gesture,no_action,0.9893,1,0,no gesture,63.6
+325.375,model,No gesture,no_action,0.9861,1,0,no gesture,61.9
+325.875,model,No gesture,no_action,0.9874,1,0,no gesture,53.7
+326.391,model,No gesture,no_action,0.9894,1,0,no gesture,63.3
+326.906,model,No gesture,no_action,0.991,1,0,no gesture,58.0
+327.406,model,No gesture,no_action,0.9919,1,0,no gesture,57.4
+327.906,model,No gesture,no_action,0.9928,1,0,no gesture,62.7
+328.422,model,No gesture,no_action,0.9926,1,0,no gesture,67.1
+328.938,model,No gesture,no_action,0.9921,1,0,no gesture,60.8
+329.438,model,No gesture,no_action,0.9917,1,0,no gesture,72.5
+329.938,model,No gesture,no_action,0.9925,1,0,no gesture,58.2
+330.453,model,No gesture,no_action,0.9927,1,0,no gesture,65.8
+330.953,model,No gesture,no_action,0.9919,1,0,no gesture,63.5
+331.469,model,No gesture,no_action,0.9889,1,0,no gesture,67.5
+331.969,model,No gesture,no_action,0.9866,1,0,no gesture,69.1
+332.469,model,No gesture,no_action,0.9856,1,0,no gesture,65.3
+332.984,model,No gesture,no_action,0.9882,1,0,no gesture,71.0
+333.484,model,No gesture,no_action,0.9893,1,0,no gesture,59.2
+333.984,model,No gesture,no_action,0.9894,1,0,no gesture,56.7
+334.5,model,No gesture,no_action,0.9894,1,0,no gesture,89.5
+335.0,model,No gesture,no_action,0.9897,1,0,no gesture,87.6
+335.516,model,No gesture,no_action,0.9898,1,0,no gesture,108.3
+336.016,model,No gesture,no_action,0.989,1,0,no gesture,67.3
+336.516,model,No gesture,no_action,0.9892,1,0,no gesture,86.9
+337.031,model,No gesture,no_action,0.9904,1,0,no gesture,73.6
+337.531,model,No gesture,no_action,0.9894,1,0,no gesture,124.0
+338.031,model,No gesture,no_action,0.988,1,0,no gesture,56.6
+338.531,model,No gesture,no_action,0.9872,1,0,no gesture,112.8
+339.031,model,No gesture,no_action,0.9866,1,0,no gesture,72.9
+339.547,model,No gesture,no_action,0.9857,1,0,no gesture,136.2
+340.047,model,No gesture,no_action,0.9832,1,0,no gesture,68.5
+340.563,model,No gesture,no_action,0.9843,1,0,no gesture,85.1
+341.063,model,No gesture,no_action,0.986,1,0,no gesture,68.0
+341.563,model,No gesture,no_action,0.9872,1,0,no gesture,71.6
+342.063,model,No gesture,no_action,0.9876,1,0,no gesture,63.7
+342.578,model,No gesture,no_action,0.9859,1,0,no gesture,142.0
+343.078,model,No gesture,no_action,0.9846,1,0,no gesture,57.0
+343.594,model,No gesture,no_action,0.9846,1,0,no gesture,58.7
+344.094,model,No gesture,no_action,0.9844,1,0,no gesture,58.2
+344.594,model,No gesture,no_action,0.9837,1,0,no gesture,127.9
+345.109,model,No gesture,no_action,0.9836,1,0,no gesture,62.0
+345.609,model,No gesture,no_action,0.9847,1,0,no gesture,159.3
+346.125,model,No gesture,no_action,0.986,1,0,no gesture,56.7
+346.641,model,No gesture,no_action,0.9869,1,0,no gesture,72.5
+347.141,model,No gesture,no_action,0.9871,1,0,no gesture,58.5
+347.641,model,No gesture,no_action,0.9872,1,0,no gesture,148.1
+348.141,model,No gesture,no_action,0.988,1,0,no gesture,63.2
+348.656,model,No gesture,no_action,0.9895,1,0,no gesture,85.6
+349.156,model,Swiping Right,next_slide,0.5504,1,0,low confidence,61.4
+349.656,model,Swiping Right,next_slide,0.8535,1,1,ok,62.7
+351.219,model,No gesture,no_action,0.9924,1,0,no gesture,64.5
+351.719,model,No gesture,no_action,0.9923,1,0,no gesture,65.4
+352.219,model,No gesture,no_action,0.9739,1,0,no gesture,62.9
+352.734,model,No gesture,no_action,0.9944,1,0,no gesture,96.3
+353.234,model,No gesture,no_action,0.9969,1,0,no gesture,61.6
+353.75,model,No gesture,no_action,0.997,1,0,no gesture,68.8
+354.25,model,No gesture,no_action,0.9968,1,0,no gesture,58.4
+354.75,model,No gesture,no_action,0.9938,1,0,no gesture,61.0
+355.266,model,No gesture,no_action,0.9175,1,0,no gesture,59.1
+355.766,model,No gesture,no_action,0.9601,1,0,no gesture,120.3
+356.266,model,No gesture,no_action,0.9589,1,0,no gesture,61.9
+356.766,model,No gesture,no_action,0.9935,1,0,no gesture,65.2
+357.281,model,No gesture,no_action,0.9924,1,0,no gesture,60.0
+357.781,model,No gesture,no_action,0.992,1,0,no gesture,103.2
+358.297,model,No gesture,no_action,0.9913,1,0,no gesture,102.5
+358.797,model,No gesture,no_action,0.9912,1,0,no gesture,113.4
+359.313,model,No gesture,no_action,0.9915,1,0,no gesture,62.3
+359.813,model,No gesture,no_action,0.9913,1,0,no gesture,58.4
+360.313,model,No gesture,no_action,0.991,1,0,no gesture,57.6
+360.828,model,No gesture,no_action,0.9906,1,0,no gesture,101.6
+361.328,model,No gesture,no_action,0.991,1,0,no gesture,56.0
+361.828,model,Stop Sign,pause_or_end_presentation,0.9983,1,1,ok,57.3
+363.391,model,Stop Sign,pause_or_end_presentation,0.9629,1,0,waiting for rest,62.7
+363.891,model,Stop Sign,pause_or_end_presentation,0.8248,1,0,waiting for rest,93.2
+364.391,model,No gesture,no_action,0.5856,1,0,no gesture,58.5
+364.891,model,No gesture,no_action,0.9208,1,0,no gesture,84.1
+365.406,model,Stop Sign,pause_or_end_presentation,0.3437,1,0,low confidence,60.9
+365.906,model,No gesture,no_action,0.377,1,0,no gesture,71.4
+366.406,model,No gesture,no_action,0.6871,1,0,no gesture,59.8
+366.906,model,No gesture,no_action,0.9943,1,0,no gesture,83.6
+367.406,model,No gesture,no_action,0.996,1,0,no gesture,59.2
+367.906,model,No gesture,no_action,0.9967,1,0,no gesture,62.1
+368.422,model,No gesture,no_action,0.9968,1,0,no gesture,65.5
+368.938,model,No gesture,no_action,0.9967,1,0,no gesture,162.1
+369.438,model,No gesture,no_action,0.9963,1,0,no gesture,54.3
+369.938,model,No gesture,no_action,0.9952,1,0,no gesture,71.6
+370.484,model,Thumb Up,start_presentation,0.6124,1,0,low confidence,59.1
+370.984,model,Swiping Right,next_slide,0.4917,1,0,low confidence,58.2
+371.484,model,Swiping Right,next_slide,0.3584,1,0,low confidence,63.1
+371.984,model,Swiping Left,previous_slide,0.5582,1,0,low confidence,55.9
+372.5,model,No gesture,no_action,0.9879,1,0,no gesture,58.5
+373.0,model,No gesture,no_action,0.9933,1,0,no gesture,56.8
+373.5,model,No gesture,no_action,0.9919,1,0,no gesture,60.5
+374.016,model,Thumb Up,start_presentation,0.9996,1,1,ok,58.2
+375.563,model,Thumb Up,start_presentation,0.9984,1,0,waiting for rest,55.2
+376.063,model,No gesture,no_action,0.3549,1,0,no gesture,68.7
+376.563,model,No gesture,no_action,0.9966,1,0,no gesture,60.7
+377.063,model,No gesture,no_action,0.9971,1,0,no gesture,60.6
+377.578,model,No gesture,no_action,0.9972,1,0,no gesture,62.9
+378.078,model,No gesture,no_action,0.9969,1,0,no gesture,64.2
+378.578,model,No gesture,no_action,0.9972,1,0,no gesture,61.4
+379.094,model,No gesture,no_action,0.997,1,0,no gesture,59.0
+379.594,model,No gesture,no_action,0.9969,1,0,no gesture,58.3
+380.109,model,No gesture,no_action,0.9959,1,0,no gesture,57.6
+380.609,model,No gesture,no_action,0.9955,1,0,no gesture,62.9
+381.109,model,No gesture,no_action,0.9949,1,0,no gesture,63.5
+381.609,model,No gesture,no_action,0.9891,1,0,no gesture,73.4
+382.125,model,No gesture,no_action,0.996,1,0,no gesture,63.0
+382.625,model,Thumb Up,start_presentation,0.8606,1,1,ok,68.5
