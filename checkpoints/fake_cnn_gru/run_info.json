@@ -1,0 +1,47 @@
+{
+  "experiment_id": "EXP-001",
+  "fake_data": true,
+  "epochs_run": 2,
+  "best_epoch": 2,
+  "best_val_loss": 1.939467191696167,
+  "best_val_accuracy": 0.3125,
+  "training_minutes": 1.3023032784461974,
+  "parameters": 677863,
+  "best_model": "checkpoints\\fake_cnn_gru\\cnn_gru_EXP-001.keras",
+  "tensorflow_version": "2.21.0",
+  "keras_version": "3.15.1",
+  "settings": {
+    "experiment_id": "EXP-001",
+    "data_config": "configs/data.yaml",
+    "class_mapping": "config/gesture_classes.json",
+    "model": {
+      "gru_units": 64,
+      "dense_units": 128,
+      "dropout": 0.3,
+      "pretrained": true
+    },
+    "training": {
+      "learning_rate": 0.0001,
+      "epochs": 20,
+      "early_stopping_patience": 6,
+      "seed": 42,
+      "train_limit": 8000,
+      "validation_limit": null
+    },
+    "output_dir": "experiments/cnn_gru_baseline",
+    "checkpoint_dir": "checkpoints"
+  },
+  "data_settings": {
+    "frames_folder": "C:/JesterData/frames/20bn-jester-v1",
+    "train_csv": "data/splits/train.csv",
+    "validation_csv": "data/splits/validation.csv",
+    "test_csv": "data/splits/test.csv",
+    "class_mapping": "config/gesture_classes.json",
+    "num_frames": 16,
+    "image_size": [
+      112,
+      112
+    ],
+    "batch_size": 8
+  }
+}
