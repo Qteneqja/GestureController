@@ -1,1138 +1,639 @@
-# Dynamic Hand Gesture Recognition Using CNN and GRU
+# Dynamic Hand Gesture Recognition with a CNN and a CNN-GRU
 
-**COMP-3704: Neural Networks and Deep Learning**  
-**Group Project | Fall 2026**  
-**Framework: TensorFlow / Keras**
+COMP-3704 Neural Networks and Deep Learning, group project, Fall 2026.
+TensorFlow / Keras.
 
-## 1. Project Overview
+## 1. Overview
 
-This project explores how deep learning can be used to recognize dynamic hand gestures and translate them into computer commands without requiring a keyboard or mouse.
+We trained two models to recognize seven hand gestures from short webcam-style
+videos and used the better one to control slides and browser tabs from a
+laptop webcam.
 
-We will develop a gesture recognition system using a **Convolutional Neural Network (CNN)** and a **Gated Recurrent Unit (GRU)**. The CNN will extract visual features from video frames, while the GRU will learn how hand movements develop over time.
+- **CNN baseline:** looks at each frame separately and averages what it sees,
+  so it ignores the order of the frames.
+- **CNN-GRU:** the same frame encoder followed by a GRU that reads the frames
+  in order, so it can learn the direction of a movement.
 
-The project will begin with a CNN-only baseline model. We will then develop and optimize a CNN-GRU model to determine whether incorporating temporal information improves gesture recognition accuracy and computational efficiency.
+The main question was whether adding a GRU improves recognition over a
+CNN-only baseline while staying fast enough for live use. It does: on the
+held-out test set the CNN-GRU reached a macro-F1 of 0.927 against 0.727 for
+the CNN, mostly because it stopped confusing left and right.
 
-The final goal is to demonstrate a working application that uses a regular laptop webcam to recognize gestures and execute computer commands.
+### Objectives
 
-### Target Functionality
+1. Build a CNN baseline.
+2. Build a CNN-GRU that learns spatial and temporal features.
+3. Optimize the CNN-GRU with controlled experiments.
+4. Compare both models with the same data and metrics.
+5. Run the selected model in a real-time webcam application.
+6. Measure accuracy, speed, model size and false triggers.
 
-The system will support two categories of computer controls:
+## 2. Team
 
-**Presentation Controls**
-- Next slide
-- Previous slide
-- Start presentation
-- Pause or end presentation
+| Member | Area | Main contributions |
+|---|---|---|
+| Sandeep | Data | Class selection, split CSVs, shared data loader, preprocessing and augmentation (`src/gesture_recognition/data/`, `scripts/prepare_data.py`, `docs/dataset.md`) |
+| Anika | CNN baseline | CNN models and training, CNN experiments EXP-000 to EXP-006, error analysis (`models/cnn.py`, `training/train_cnn.py`, `training/analyze_cnn.py`, `experiments/cnn_baseline/`) |
+| Qlirim | CNN-GRU | CNN-GRU model and training, CNN-GRU experiments EXP-001 to EXP-004, ran the Phase 3 training runs on his GPU (`models/cnn_gru.py`, `experiments/cnn_gru_baseline/`, `experiments/phase3/`) |
+| Zainab ([mosunmola-zainab](https://github.com/mosunmola-zainab)) | Optimization and evaluation | Evaluation protocol and module (macro-F1, confidence intervals, McNemar's test, latency, threshold and mistake analysis), parallel data loading, resumable training, Phase 3 design, configs, runner and summary, Colab notebook, final validation and test evaluation (`src/gesture_recognition/evaluation/`, `scripts/run_evaluation.py`, `scripts/run_phase3.py`, `scripts/summarize_phase3.py`, `configs/phase3/`, `experiments/evaluation/`) |
+| Troy | Webcam application | Webcam capture, frame buffer, safety controls, command mapping, session logs, Streamlit interface, live tests (`src/gesture_recognition/application/`, `scripts/run_demo.py`, `scripts/streamlit_app.py`, `experiments/webcam_live/`) |
 
-**Multitasking Controls**
-- Switch to the next browser tab
-- Switch to the previous browser tab
-- Switch between open applications
+## 3. Dataset
 
-The exact gesture-to-command mapping will be finalized after selecting the classes available in the dataset.
+**Source:** 20BN-Jester V1, https://www.qualcomm.com/developer/software/jester-dataset
+(about 148,000 three-second clips of 27 gestures, recorded by over 1,300 people
+on their own webcams).
 
-The system should also learn to ignore unrelated hand movements to minimize accidental commands.
+### Gesture classes and commands
 
----
+The class list is defined once in `config/gesture_classes.json` and used by
+training, evaluation and the app. Keys are set in `configs/inference.yaml`.
 
-## 2. Project Objectives
+| ID | Jester class | Command | Key |
+|---|---|---|---|
+| 0 | Swiping Left | previous_slide | Left arrow |
+| 1 | Swiping Right | next_slide | Right arrow |
+| 2 | Sliding Two Fingers Left | previous_tab | Ctrl+Shift+Tab |
+| 3 | Sliding Two Fingers Right | next_tab | Ctrl+Tab |
+| 4 | Thumb Up | start_presentation | F5 |
+| 5 | Stop Sign | pause_or_end_presentation | Esc |
+| 6 | No gesture | no_action | none |
 
-Our main objectives are to:
+The proposal's "switch between applications" command was not implemented, and
+Jester's "Doing other things" class was not used (see Limitations).
 
-1. Develop a CNN baseline model for classifying hand gestures.
-2. Develop a CNN-GRU model capable of learning spatial and temporal features from short video sequences.
-3. Optimize the CNN-GRU architecture through controlled experiments.
-4. Compare the CNN baseline and optimized CNN-GRU model using consistent evaluation metrics.
-5. Integrate the selected model with a real-time webcam application.
-6. Evaluate recognition accuracy, computational efficiency, and reliability under different conditions.
+### Splits
 
-### Key Challenges
+| Split | Videos | Source |
+|---|---:|---|
+| Training | 23,786 | Official Jester training set, 80% of each class (seed 42) |
+| Validation | 5,946 | Official Jester training set, the other 20% of each class |
+| Test | 3,623 | Official Jester validation set (the official test labels are not public) |
 
-- **Similar gestures:** Full-hand swipes and two-finger slides can look alike.
-- **Temporal recognition:** Movement direction cannot always be determined from a single frame.
-- **False triggers:** Natural hand movements should not activate computer commands.
-- **Computational efficiency:** Video sequences require more processing than individual images.
-- **Generalization:** Recognition performance may vary with lighting, camera angles, backgrounds, and different users.
+No video ID appears in more than one split. Per-class counts are in
+`docs/dataset.md`. The split CSVs are in `data/splits/` and are tracked in Git.
 
----
+**Standard training subset:** every model in this repository was trained on
+the first 8,000 rows of `data/splits/train.csv` (`train_limit: 8000`), because
+of compute limits. The CSV is already shuffled, so these rows are a random
+sample. All 5,946 validation videos were always used. One Phase 3 run used
+4,000 videos; runs with 16,000 and all 23,786 videos could not be completed.
 
-## 3. Technology Stack
+### Preparing the data
 
-| Component | Technology |
-|---|---|
-| Programming Language | Python |
-| Deep Learning Framework | TensorFlow / Keras |
-| CNN and GRU Implementation | Keras API |
-| Computer Vision | OpenCV |
-| Numerical Processing | NumPy |
-| Dataset Pipeline | TensorFlow `tf.data` |
-| Model Optimization | KerasTuner / Manual Experiments |
-| Evaluation | scikit-learn |
-| Visualization | Matplotlib |
-| Computer Automation | PyAutoGUI |
-| Version Control | Git / GitHub |
-| Development Environment | VS Code / Jupyter Notebook |
+1. Download the Jester label CSVs into `data/raw/jester_labels/`
+   (`labels.csv`, `train.csv`, `validation.csv`, `test.csv`, `test-answers.csv`).
+2. Download and extract the frame archives (JPG frames, one folder per video).
+   Only the 33,355 videos in our three splits are needed.
+3. Point the code at the frames folder, either by editing `frames_folder` in
+   `configs/data.yaml` or by setting an environment variable, which takes
+   priority:
 
-### Why TensorFlow?
+   ```powershell
+   $env:JESTER_FRAMES_FOLDER = "D:/jester/20bn-jester-v1"      # PowerShell
+   ```
+   ```bash
+   export JESTER_FRAMES_FOLDER=/data/jester/20bn-jester-v1     # macOS / Linux
+   ```
 
-We chose TensorFlow and Keras because they provide straightforward tools for developing, training, evaluating, and saving neural network models.
+4. Optional: rebuild the split CSVs (they are already in Git) and check frames.
 
-Keras supports CNN and recurrent layers, allowing us to implement our architecture within a single framework. TensorFlow also provides tools for building data pipelines and monitoring training experiments.
+   ```bash
+   python scripts/prepare_data.py
+   python scripts/check_frames.py
+   ```
 
----
+Expected layout of the frames folder: `<frames_folder>/<video_id>/00001.jpg`, ...
 
-## 4. Dataset
+`data/raw/`, `data/processed/` and the frames are not in Git.
 
-**Dataset:** 20BN-Jester V1
+## 4. Preprocessing and augmentation
 
-**Source:** https://www.qualcomm.com/developer/software/jester-dataset
+Shared by both models (`src/gesture_recognition/data/`):
 
-The Jester dataset contains short videos of people performing different hand gestures.
+- 16 frames sampled evenly across the whole clip (short clips repeat frames).
+- Resized to 112 x 112 with Pillow, RGB, float32 scaled to 0 to 1.
+- Inside the model, values are rescaled to -1 to 1 for MobileNetV2.
 
-We will select gesture classes relevant to presentation controls and multitasking, including:
+Training only, with one random setting per clip so the motion stays consistent:
+brightness 0.8 to 1.2, rotation -5 to +5 degrees, contrast 0.9 to 1.1,
+saturation 0.9 to 1.1, and a shuffle buffer of 32. Validation and test clips
+are not augmented or shuffled. Clips are loaded in parallel and each training
+clip gets its own seed, so reruns with the same seed see the same clips.
 
-- Full-hand swipes
-- Two-finger slides
-- Other suitable gesture classes
-- Unrelated or non-command movements, where suitable data is available
+The webcam app applies the same steps to live frames
+(`application/inference.py`, `preprocess_frame` and `FrameBuffer`).
 
-### Data Preparation
+## 5. Models
 
-Before training, videos will be processed through a common preprocessing pipeline.
+Both models take `(batch, 16, 112, 112, 3)` and return 7 class probabilities.
+Both use MobileNetV2 (width 0.35, ImageNet weights) as a frame encoder, applied
+to every frame with `TimeDistributed`, and the whole network is fine-tuned.
 
-1. Select relevant gesture classes.
-2. Extract or sample frames from each video.
-3. Resize frames to a consistent resolution.
-4. Normalize pixel values.
-5. Create training, validation, and test partitions.
-6. Apply appropriate data augmentation.
-7. Build reusable TensorFlow dataset loaders.
-
-**Initial proposed input configuration:**
-
-| Setting | Initial Value |
-|---|---|
-| Frame Resolution | 112 × 112 |
-| Color Channels | 3 (RGB) |
-| Frames per Video | 16 |
-| Model Input | `(batch, frames, height, width, channels)` |
-| Data Type | Float32 |
-| Pixel Range | 0–1 |
-
-These are starting configurations and may change during experimentation.
-
-Both models must use consistent preprocessing and data partitions for a fair comparison. Videos from the same original recording must not be split across training and testing. Where reliable participant identifiers are available, we will also consider participant-level separation.
-
-### Additional Webcam Data
-
-We will record additional gesture videos using our own webcams to evaluate performance outside the original dataset.
-
-These tests will include variations in:
-
-- Lighting
-- Backgrounds
-- Camera positions
-- Gesture speeds
-- Different individuals
-
-We will also test unintended gestures and natural hand movements.
-
-**Important:** The original Jester dataset and large processed video files should not be committed to GitHub. Dataset access and local setup instructions will be documented separately.
-
----
-
-## 5. Neural Network Architecture
-
-### Model A: CNN Baseline
-
-The CNN baseline will extract spatial features from video frames and classify gestures without explicitly modeling the order of motion.
-
-Proposed architecture:
+**CNN baseline (final: EXP-006)**
 
 ```text
-Input Video
-    |
-Sampled Frames
-    |
-Convolutional Layers
-    |
-Pooling Layers
-    |
-Flatten / Global Average Pooling
-    |
-Dense Layers
-    |
-Frame Predictions
-    |
-Prediction Aggregation
-    |
-Video-Level Gesture Prediction
+16 frames -> MobileNetV2 per frame -> global average pooling per frame
+          -> average over the 16 frames -> Dense 128 (ReLU) -> Dropout 0.3
+          -> Dense 7 (softmax)
 ```
 
-For example, predictions from sampled frames can be averaged to produce one video-level classification.
+575,079 parameters (560,999 learned, 14,080 fixed BatchNorm statistics), 7.51 MB.
 
-This model establishes a reference point for evaluating whether recurrent layers improve performance.
-
-### Model B: CNN-GRU
-
-The CNN-GRU will process a sequence of video frames.
-
-Proposed architecture:
+**CNN-GRU (final: P3-FRAME-DROPOUT-05)**
 
 ```text
-Input Video
-    |
-Frame Sampling / Preprocessing
-    |
-TimeDistributed CNN
-    |
-Spatial Feature Extraction
-    |
-GRU Layer
-    |
-Dense Layer
-    |
-Softmax Classification
-    |
-Predicted Gesture
+16 frames -> MobileNetV2 per frame -> global average pooling per frame
+          -> Dropout 0.5 on each frame's features
+          -> GRU 64 -> Dense 128 (ReLU) -> Dropout 0.3 -> Dense 7 (softmax)
 ```
 
-**CNN responsibilities:**
-- Recognize hand shapes.
-- Extract visual features.
-- Identify spatial patterns in individual frames.
-
-**GRU responsibilities:**
-- Process frame features sequentially.
-- Learn movement direction.
-- Identify temporal patterns.
-- Distinguish gestures that appear similar in individual frames.
-
-A GRU was selected because it can learn temporal relationships while generally using fewer parameters than a comparable LSTM configuration.
-
-### Model Optimization
-
-We will experiment with:
-
-- Learning rates
-- Batch sizes
-- CNN layers and filters
-- GRU hidden units
-- Sequence lengths
-- Dropout rates
-- Optimizers
-- Early stopping
-
-Not every combination will necessarily be tested. Experiments will be selected based on available computational resources and initial model results.
-
-Our objective is to balance classification performance, inference time, and computational requirements.
-
----
-
-## 6. Team Responsibilities
-
-The project is divided into five primary development workstreams.
-
-Each member is responsible for implementing, testing, and documenting their assigned component.
-
-Team members are expected to collaborate during integration, troubleshooting, and evaluation.
-
-### Member 1 — Dataset and Preprocessing
-
-**Role:** Data Engineering Lead
-
-**Responsibilities:**
-- Obtain and organize the Jester dataset.
-- Select gesture classes.
-- Define the shared gesture labels.
-- Implement frame extraction and preprocessing.
-- Develop data augmentation.
-- Create reproducible dataset splits.
-- Build TensorFlow dataset loaders.
-- Assist with collecting additional webcam test data.
-
-**Primary Files:**
-
-```text
-src/gesture_recognition/data/
-data/splits/
-scripts/prepare_data.py
-configs/data.yaml
-```
-
-**Expected Deliverables:**
-- Working preprocessing pipeline
-- Dataset loader compatible with both models
-- Gesture label mapping
-- Dataset statistics and documentation
-
-### Member 2 — CNN Baseline Development
-
-**Role:** Baseline Model Lead
-
-**Responsibilities:**
-- Design the CNN architecture.
-- Implement model training.
-- Establish frame-to-video prediction aggregation.
-- Train the initial CNN baseline.
-- Track accuracy and loss.
-- Save model checkpoints.
-- Investigate baseline model weaknesses.
-- Document the model architecture and results.
-
-**Primary Files:**
-
-```text
-src/gesture_recognition/models/cnn.py
-src/gesture_recognition/training/train_cnn.py
-configs/cnn.yaml
-experiments/cnn_baseline/
-```
-
-**Expected Deliverables:**
-- Trained CNN baseline
-- Reproducible training script
-- Model configuration
-- Baseline performance results
-
-### Member 3 — CNN-GRU Development
-
-**Role:** Neural Network Architecture Lead
-
-**Responsibilities:**
-- Implement the CNN feature extractor.
-- Implement the GRU component.
-- Combine CNN and GRU into a single model.
-- Train the initial architecture.
-- Experiment with architectural improvements.
-- Investigate sequence lengths and recurrent units.
-- Document model structure and design decisions.
-- Support integration of the final model.
-
-**Primary Files:**
-
-```text
-src/gesture_recognition/models/cnn_gru.py
-src/gesture_recognition/training/train_cnn_gru.py
-configs/cnn_gru.yaml
-experiments/cnn_gru_baseline/
-```
-
-**Expected Deliverables:**
-- Trained CNN-GRU model
-- Reproducible training script
-- Architecture diagram
-- Initial model results
-- Documented improvements
-
-### Member 4 — Model Optimization and Evaluation
-
-**Role:** Optimization and Evaluation Lead
-
-**Responsibilities:**
-- Develop the evaluation pipeline.
-- Define consistent metrics for both models.
-- Conduct controlled hyperparameter experiments.
-- Compare the CNN and CNN-GRU models.
-- Generate confusion matrices and performance graphs.
-- Analyze classification errors.
-- Track model training and inference efficiency.
-- Identify the best model configuration.
-
-**Primary Files:**
-
-```text
-src/gesture_recognition/evaluation/
-scripts/run_evaluation.py
-experiments/cnn_gru_optimized/
-reports/figures/
-```
-
-**Expected Deliverables:**
-- Experiment records
-- Hyperparameter comparison tables
-- Accuracy and loss curves
-- Confusion matrices
-- Model performance comparison
-- Selected optimized model configuration
-
-### Member 5 — Webcam Application and Integration
-
-**Role:** Real-Time Application Lead
-
-**Responsibilities:**
-- Develop live webcam capture using OpenCV.
-- Implement frame buffering and preprocessing.
-- Load trained TensorFlow models.
-- Generate predictions from webcam input.
-- Connect gestures to computer commands.
-- Implement confidence thresholds and cooldown periods.
-- Add enable/disable controls.
-- Test responsiveness and unintended triggers.
-- Prepare the final working demonstration.
-
-**Primary Files:**
-
-```text
-src/gesture_recognition/application/
-scripts/run_demo.py
-scripts/streamlit_app.py
-configs/inference.yaml
-```
-
-**Expected Deliverables:**
-- Working webcam application
-- Gesture-to-command mapping
-- Safety controls to reduce accidental actions
-- Performance test results
-- Final project demonstration
-
-### Shared Responsibilities
-
-All five members will contribute to:
-
-- GitHub code reviews
-- Component integration
-- Debugging
-- Testing
-- Mid-progress presentation
-- Final report
-- Final presentation
-- Project demonstration
-
-Each member should document their own development work and experimental findings.
-
----
-
-## 7. Repository Structure
-
-```text
-gesture-recognition/
-│
-├── README.md
-├── requirements.txt
-├── .gitignore
-├── .env.example
-│
-├── configs/
-│   ├── data.yaml
-│   ├── cnn.yaml
-│   ├── cnn_gru.yaml
-│   └── inference.yaml
-│
-├── data/
-│   ├── raw/
-│   ├── processed/
-│   ├── splits/
-│   └── webcam_tests/
-│
-├── src/
-│   └── gesture_recognition/
-│       ├── __init__.py
-│       │
-│       ├── data/
-│       │   ├── __init__.py
-│       │   ├── preprocessing.py
-│       │   ├── augmentation.py
-│       │   ├── dataset_loader.py
-│       │   └── gesture_labels.py
-│       │
-│       ├── models/
-│       │   ├── __init__.py
-│       │   ├── cnn.py
-│       │   ├── cnn_gru.py
-│       │   └── model_utils.py
-│       │
-│       ├── training/
-│       │   ├── train_cnn.py
-│       │   ├── train_cnn_gru.py
-│       │   └── callbacks.py
-│       │
-│       ├── evaluation/
-│       │   ├── metrics.py
-│       │   ├── evaluate.py
-│       │   ├── compare_models.py
-│       │   └── plots.py
-│       │
-│       └── application/
-│           ├── webcam.py
-│           ├── inference.py
-│           ├── gesture_controller.py
-│           ├── live_session.py
-│           ├── log_results.py
-│           └── main.py
-│
-├── scripts/
-│   ├── prepare_data.py
-│   ├── run_training.py
-│   ├── run_evaluation.py
-│   ├── run_demo.py
-│   └── streamlit_app.py
-│
-├── tests/
-│   ├── test_preprocessing.py
-│   ├── test_models.py
-│   ├── test_evaluation.py
-│   └── test_application.py
-│
-├── experiments/
-│   ├── cnn_baseline/
-│   ├── cnn_gru_baseline/
-│   └── cnn_gru_optimized/
-│
-├── checkpoints/
-│
-├── reports/
-│   ├── proposal/
-│   ├── mid_progress/
-│   ├── final/
-│   └── figures/
-│
-└── docs/
-    ├── architecture.md
-    ├── dataset.md
-    ├── experiments.md
-    └── team_responsibilities.md
-```
-
-### Folder Organization Rules
-
-- `configs/`: Shared experiment and application settings.
-- `data/`: Local dataset files and dataset manifests.
-- `src/`: Reusable project source code.
-- `scripts/`: Entry points for preparing data, training, evaluation, and running the demo.
-- `tests/`: Automated component tests.
-- `experiments/`: Experiment configurations, results, and summaries.
-- `checkpoints/`: Locally saved trained models.
-- `reports/`: Assignment submissions and figures.
-- `docs/`: Technical documentation.
-
-Large datasets, model checkpoints, and generated experiment logs should generally remain outside normal Git tracking.
-
-The repository should contain code and instructions needed to reproduce the experiments.
-
----
-
-## 8. Development Timeline
-
-### Phase 1 — Foundation and Initial Development
-
-**October 26 – November 2**
-
-- Member 1: Set up dataset preprocessing.
-- Member 2: Develop CNN architecture and training pipeline.
-- Member 3: Develop CNN-GRU architecture.
-- Member 4: Implement evaluation utilities.
-- Member 5: Create webcam capture and command interface.
-
-**Milestone:** All major components have an initial implementation.
-
-### Phase 2 — Initial Model Training
-
-**November 3 – November 9**
-
-- Finalize shared preprocessing and dataset splits.
-- Train initial CNN baseline.
-- Train initial CNN-GRU.
-- Run preliminary evaluation.
-- Begin testing webcam inference integration.
-
-**Milestone:** Obtain the first comparable model results.
-
-### Phase 3 — Mid-Progress Meeting
-
-**November 10 – November 16**
-
-Prepare to present:
-
-- Work completed
-- Initial experiments
-- CNN baseline results
-- Preliminary CNN-GRU results
-- Accuracy/loss visualizations
-- Challenges encountered
-- Updated project timeline
-
-**Official Deadline: November 16, 2026**
-
-The instructor will review progress and provide feedback.
-
-### Phase 4 — Optimization and Integration
-
-**November 17 – November 30**
-
-- Conduct additional hyperparameter experiments.
-- Improve CNN-GRU performance.
-- Evaluate computational efficiency.
-- Integrate the selected model with the webcam application.
-- Implement confidence thresholds and cooldowns.
-- Test different gestures and environmental conditions.
-
-**Milestone:** Integrated application with a trained gesture recognition model.
-
-### Phase 5 — Final Testing and Documentation
-
-**December 1 – December 7**
-
-- Complete model optimization.
-- Freeze selected model configuration.
-- Perform final held-out evaluation.
-- Test real-time responsiveness and false triggers.
-- Collect final results and figures.
-- Complete the integrated application.
-
-**Internal Deadline: December 7, 2026**
-
-The system should be functional by this date, leaving time for final reporting and presentation preparation.
-
-### Phase 6 — Final Submission
-
-**December 8 – December 14**
-
-- Complete the formal report.
-- Consolidate experimental results.
-- Prepare presentation slides.
-- Record or rehearse the demonstration.
-- Review all code and documentation.
-- Conduct final presentation rehearsal.
-
-**Official Deadline: December 14, 2026**
-
----
-
-## 9. Evaluation Strategy
-
-Our primary research question is:
-
-**Does adding a GRU to a CNN improve dynamic hand gesture recognition compared with a CNN-only baseline, while maintaining practical computational efficiency?**
-
-We will evaluate both models using the same dataset partitions and compatible preprocessing procedures.
-
-### Evaluation Metrics
-
-| Metric | Purpose |
-|---|---|
-| Classification Accuracy | Overall percentage of correctly classified videos |
-| Macro F1-Score | Measures classification quality across gesture classes |
-| Validation Loss | Monitors learning progress and generalization |
-| Confusion Matrix | Identifies which gestures are frequently confused |
-| Inference Latency | Measures prediction processing time |
-| Model Size | Measures storage requirements |
-| False Trigger Rate | Measures unintended activations during webcam testing |
-
-### Evaluation Process
-
-1. Train the CNN baseline.
-2. Train the initial CNN-GRU model.
-3. Compare their performance using validation data.
-4. Conduct optimization experiments on the CNN-GRU.
-5. Select the best configuration using validation results.
-6. Evaluate the selected model once on the held-out test set.
-7. Compare final model performance against the CNN baseline.
-8. Test the integrated application under realistic webcam conditions.
-
-### Experiment Tracking
-
-Each experiment should record:
-
-- Experiment ID
-- Model architecture
-- Dataset and split version
-- Hyperparameters
-- Number of epochs
-- Training and validation metrics
-- Inference latency, where measured
-- Observations and conclusions
-
-Example:
-
-| Experiment | Model | Learning Rate | GRU Units | Validation Accuracy |
-|---|---|---|---|---|
-| EXP-001 | CNN | 0.001 | N/A | Pending |
-| EXP-002 | CNN-GRU | 0.001 | 64 | Pending |
-| EXP-003 | CNN-GRU | 0.0005 | 128 | Pending |
-
-These configurations are illustrative. Results will be filled in after training.
-
-Experiments should be reproducible whenever possible by keeping random seeds, dataset partitions, and model configurations consistent.
-
----
-
-## 10. Real-Time Application
-
-The final application will process webcam input and convert recognized gestures into computer commands.
-
-### Application Workflow
-
-```text
-Webcam Input
-     |
-Capture Video Frames
-     |
-Frame Buffer
-     |
-Preprocessing
-     |
-TensorFlow CNN-GRU Model
-     |
-Gesture Prediction
-     |
-Confidence Check
-     |
-Cooldown / Trigger Validation
-     |
-PyAutoGUI
-     |
-Computer Command
-```
-
-### Preventing False Triggers
-
-The application should include:
-
-**Confidence Threshold**
-
-Only execute commands when the model's predicted confidence exceeds a configurable threshold.
-
-**Cooldown Period**
-
-Introduce a short delay after a command to prevent repeated activations from the same gesture.
-
-**Gesture Confirmation**
-
-Optionally require consistent predictions across multiple inference windows before activating a command.
-
-**Activation Control**
-
-Provide an option to enable or disable gesture recognition.
-
-**Unrecognized Gestures**
-
-When confidence is insufficient or a movement does not match a supported command, the system should take no action.
-
-These controls reduce unintended activations but do not guarantee that every prediction will be correct. Their effectiveness will be tested during development.
-
----
-
-## 11. GitHub Collaboration Workflow
-
-All team members will work from the same GitHub repository.
-
-### Branching Strategy
-
-```text
-main
-│
-├── feature/data-pipeline
-├── feature/cnn-baseline
-├── feature/cnn-gru
-├── feature/optimization
-└── feature/webcam-integration
-```
-
-Each member should work primarily in their assigned feature branch.
-
-### Development Rules
-
-1. Do not commit unfinished changes directly to `main`.
-2. Create feature branches for new development work.
-3. Commit regularly with descriptive messages.
-4. Pull the latest changes from `main` before beginning new work.
-5. Use pull requests to merge completed work.
-6. Request at least one teammate's review before merging.
-7. Avoid changing another member's component without communicating first.
-8. Add or update relevant tests when implementing features.
-9. Document configuration changes that affect other components.
-10. Never commit private credentials or unnecessary large files.
-
-### Example Git Workflow
-
-Clone the repository:
-
-```bash
-git clone <repository-url>
-cd gesture-recognition
-```
-
-Create your branch:
-
-```bash
-git switch -c feature/cnn-baseline
-```
-
-Make changes and commit:
-
-```bash
-git add .
-git commit -m "Implement initial CNN architecture"
-```
-
-Push your branch:
-
-```bash
-git push -u origin feature/cnn-baseline
-```
-
-Then open a pull request on GitHub.
-
-### Commit Message Examples
-
-```text
-feat: add Jester dataset loader
-feat: implement CNN baseline
-feat: add GRU temporal classifier
-feat: implement webcam capture
-test: add preprocessing unit tests
-fix: correct input tensor dimensions
-docs: update architecture documentation
-```
-
----
-
-## 12. Shared Integration Standards
-
-To ensure everyone's code works together, we will agree on common interfaces before training begins.
-
-### Input Format
-
-The CNN-GRU will initially receive tensors shaped as:
-
-```python
-(batch_size, 16, 112, 112, 3)
-```
-
-The dimensions represent:
-
-- Batch size
-- Number of frames
-- Image height
-- Image width
-- RGB channels
-
-The CNN baseline will use an agreed strategy for producing video-level predictions from sampled frames.
-
-### Gesture Labels
-
-Gesture classes must be centrally defined in:
-
-```text
-src/gesture_recognition/data/gesture_labels.py
-```
-
-Both models and the webcam application must use the same class indices.
-
-For example, if class index `0` represents a specific gesture, every component must interpret it consistently.
-
-### Model Output
-
-Each model should return one score per gesture class.
-
-During inference, the system will convert these scores into class probabilities when needed.
-
-The webcam application should be able to load either model using a consistent prediction interface.
-
-### Model Saving
-
-Trained TensorFlow/Keras models should use the supported Keras model format:
-
-```text
-model_name.keras
-```
-
-The exact checkpoint location and model version must be recorded in the experiment documentation.
-
-### Integration Testing
-
-Before integrating components into the main application, verify that:
-
-- The dataset loader produces tensors of the correct shape.
-- Both models accept the agreed input format.
-- Predictions use the correct gesture labels.
-- Saved models can be loaded successfully.
-- Webcam preprocessing matches training preprocessing.
-- Command mappings correspond to the correct gestures.
-- Low-confidence predictions do not execute computer commands.
-
----
-
-## 13. Getting Started
-
-The following setup instructions describe the intended environment. Training scripts and dependencies will become available as development progresses.
-
-### Prerequisites
-
-- Python (team-approved compatible version)
-- Git
-- VS Code or another Python IDE
-- A webcam for application testing
-- Access to the selected Jester dataset classes
-
-GPU acceleration is useful for training but is not strictly required for initial development.
-
-### Step 1 — Clone Repository
-
-```bash
-git clone <repository-url>
-cd gesture-recognition
-```
-
-### Step 2 — Create Virtual Environment
-
-```bash
-python -m venv .venv
-```
-
-Activate on Windows PowerShell:
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-Activate on macOS/Linux:
-
-```bash
-source .venv/bin/activate
-```
-
-### Step 3 — Install Dependencies
-
-Once `requirements.txt` has been finalized:
-
-```bash
-pip install -r requirements.txt
-```
-
-Expected core dependencies include:
-
-```text
-tensorflow
-opencv-python
-numpy
-scikit-learn
-matplotlib
-pandas
-PyYAML
-pyautogui
-pytest
-```
-
-KerasTuner may be added for optimization experiments.
-
-Package versions will be pinned after the team confirms a compatible development environment.
-
-### Step 4 — Prepare Dataset
-
-After the preprocessing pipeline is implemented:
-
-```bash
-python scripts/prepare_data.py
-```
-
-### Step 5 — Train Models
-
-Once the shared training entry points are implemented:
-
-```bash
-python scripts/run_training.py --model cnn
-```
-
-```bash
-python scripts/run_training.py --model cnn_gru
-```
-
-### Step 6 — Evaluate Models
-
-```bash
-python scripts/run_evaluation.py
-```
-
-### Step 7 — Run Webcam Application
-
-Command-line version (OpenCV window, keyboard controls):
+677,863 parameters (663,783 learned, 14,080 fixed BatchNorm statistics), 8.76 MB.
+Without the frame dropout layer (`frame_dropout: 0`), this is the original
+CNN-GRU used in EXP-001 to EXP-004.
+
+**Training settings (both models):** Adam, learning rate 0.0001, batch size 8,
+sparse categorical cross-entropy, up to 20 epochs, early stopping after 6
+epochs without a lower validation loss, seed 42, 8,000 training videos. The
+checkpoint with the lowest validation loss is kept (`<name>.keras`), along
+with the last epoch (`<name>_last.keras`). Training can resume after a
+disconnect (`training/resume.py`).
+
+## 6. Experiments
+
+CNN and CNN-GRU experiment IDs are numbered separately, so "EXP-004" means a
+different run in each folder. "Validation accuracy" in the first two tables is
+what Keras reported during training at the best epoch.
+
+### CNN baseline (`experiments/cnn_baseline/README.md`)
+
+| Run | Change | Validation accuracy |
+|---|---|---:|
+| EXP-001, EXP-002 | Small CNN from scratch | about 15% (did not learn) |
+| EXP-003 | Pretrained MobileNetV2, brightness augmentation | 70.6% |
+| EXP-004 | Plus rotation | 74.6% |
+| EXP-005 | Repeat of EXP-004 | 73.5% |
+| **EXP-006** | Plus contrast and saturation (final CNN) | 73.3% |
+
+EXP-004 and EXP-005 are identical settings that differ by about 1 point, which
+showed that single runs are noisy. The CNN was trained on a laptop CPU.
+
+### Original CNN-GRU (`experiments/cnn_gru_baseline/README.md`)
+
+| Run | Change | Validation accuracy |
+|---|---|---:|
+| EXP-001 | GRU 64, brightness and rotation | 92.62% |
+| EXP-002 | GRU 128, plus contrast and saturation | 92.43% |
+| EXP-003 | GRU 64, plus contrast and saturation (Phase 3 baseline) | 92.72% |
+| EXP-004 | As EXP-003 with 8 frames instead of 16 | 90.65% |
+
+Trained on Google Colab GPUs and an RTX 4060 laptop GPU. EXP-002 and EXP-003
+were interrupted and resumed, so they are not identical to uninterrupted runs.
+16 frames were kept: 8 frames lost 2.1 points of validation macro-F1 (0.9060
+vs 0.9267) for about 18% less median time per prediction
+(`experiments/evaluation/latency_interleaved.csv`).
+
+### Phase 3 optimization (`experiments/phase3/`)
+
+Each round asked one question with one change from EXP-003. All runs used
+8,000 training videos (except P3-LC-4000) and were trained on an RTX 4060
+laptop GPU. Scores are macro-F1 on the 5,946 validation videos, from the
+evaluation module (`experiments/phase3/summary/summary.md`).
+
+| Run | Question | Change | Val macro-F1 | vs baseline |
+|---|---|---|---:|---:|
+| EXP-003, P3-SEED-2, P3-SEED-3 | Run-to-run spread | Seeds 42, 2, 3 | 0.9267, 0.9249, 0.9278 (mean 0.9265) | |
+| P3-LC-4000 | More data | 4,000 training videos | 0.8876 | -3.89 pts |
+| P3-LR-COSINE | Less overfitting | Cosine learning-rate decay to 0 | 0.9183 | -0.82 pts |
+| P3-DROPOUT-05 | Less overfitting | Final dropout 0.5 (was 0.3) | 0.9294 | +0.29 pts |
+| **P3-FRAME-DROPOUT-05** | Less overfitting | Dropout 0.5 before the GRU | **0.9319** | **+0.54 pts** |
+
+Not completed because of compute: P3-LC-16000 and P3-LC-ALL (all 23,786
+videos; `experiments/phase3/P3-LC-ALL/` holds only the log of the stopped
+run). P3-CNN-ALL, a CNN retrained on all videos for a fair comparison, was
+only needed if P3-LC-ALL won, so it was not run and both final models use the
+same 8,000 videos. The comparison between 4,000 and 8,000 videos shows that
+more data still helps a lot.
+
+**Decision rule, written before the results:** a change counts as better only
+if it beats the 3-run baseline mean by more than the spread of those runs
+(highest minus lowest, 0.29 points). This is a practical rule of thumb from
+three runs, not a statistical test. P3-DROPOUT-05 passed it by 0.003 points,
+so it is at the edge. P3-FRAME-DROPOUT-05 passed it clearly and was selected.
+Only the baseline was repeated with different seeds; the finalists were
+trained once.
+
+## 7. Evaluation method
+
+Rules were written before any result was computed:
+
+- **Main metric:** macro-F1, the F1 score of each gesture averaged so every
+  gesture counts equally. Accuracy and per-class precision, recall and F1 are
+  also reported.
+- **Uncertainty:** 95% bootstrap intervals (2,000 resamples, seed 42).
+- **Model selection:** validation data only. First, the 90th-percentile
+  prediction time must be under 0.5 s; then the highest validation macro-F1
+  wins; on a tie, the smaller model.
+- **Checkpoint:** always the lowest-validation-loss file, never `_last`.
+- **Test set:** evaluated once per final model, after the choice was frozen.
+  The code refuses the test split unless `--allow-test` is given.
+- **Significance:** McNemar's exact test on the same test videos.
+- **Error types:** direction errors (right hand shape, wrong direction, for
+  example Swiping Left read as Swiping Right) and hand-shape errors (right
+  direction, wrong hand shape, for example swipe read as two-finger slide).
+
+Each evaluation folder in `experiments/evaluation/<model>/<split>/` holds
+`metrics.json` (with the model's SHA-256, git commit and library versions),
+`predictions.csv` (one row per video), the confusion matrix and, for
+validation, the threshold and worst-mistake analyses.
+
+### EXP-003 has three slightly different validation records
+
+All three come from the same checkpoint,
+`cnn_gru_EXP-003-retry-01-continuation-01_best.keras` (epoch 14). They are
+kept as they are and should not be mixed:
+
+| Record | Where | Accuracy | Mistakes |
+|---|---|---:|---:|
+| Keras log during training (Colab GPU) | `experiments/cnn_gru_baseline/EXP-003/EXP-003_history.csv` | 92.72% | |
+| Validation analysis (Colab) | `experiments/cnn_gru_baseline/EXP-003/validation_analysis/summary.json` | 92.77% | 430 |
+| Evaluation module (laptop CPU) | `experiments/evaluation/cnn_gru_EXP-003-retry-01-continuation-01_best/validation/metrics.json` | 92.72% (macro-F1 0.9267) | 433 |
+
+The 3-video difference most likely comes from running on different hardware
+and library builds; the cause was not confirmed. All model comparisons in this
+README use the evaluation-module records, which were all produced on the same
+laptop with the same code.
+
+## 8. Results
+
+### Validation (5,946 videos, used for all choices)
+
+| Model | Macro-F1 | Accuracy | Mistakes | Direction | Hand shape |
+|---|---:|---:|---:|---:|---:|
+| CNN EXP-006 | 0.7282 | 73.34% | 1,585 | 1,056 | 137 |
+| CNN-GRU EXP-003 | 0.9267 | 92.72% | 433 | 44 | 194 |
+| CNN-GRU P3-FRAME-DROPOUT-05 | 0.9319 | 93.24% | 402 | 49 | 186 |
+
+### Held-out test (3,623 videos, evaluated once)
+
+| | CNN EXP-006 | CNN-GRU P3-FRAME-DROPOUT-05 |
+|---|---:|---:|
+| Macro-F1 (95% interval) | 0.7269 (0.712 to 0.740) | 0.9271 (0.918 to 0.936) |
+| Accuracy (95% interval) | 73.39% (71.85 to 74.74) | 92.80% (91.91 to 93.65) |
+| Mistakes | 964 | 261 |
+| Direction errors | 621 | 37 |
+| Hand-shape errors | 76 | 106 |
+
+**McNemar's exact test:** both right 2,585; only the CNN-GRU right 777; only
+the CNN right 74; both wrong 187; p = 1.1e-148, so p < 0.001
+(`experiments/evaluation/mcnemar_test_cnn_vs_cnn_gru.json`).
+
+Test scores are within 0.5 points of validation for both models. The CNN-GRU
+removes almost all direction errors. Its remaining mistakes are mostly hand
+shape: swipes and two-finger slides in the same direction.
+
+### Confidence threshold (validation, final CNN-GRU)
+
+The app acts only when the top probability is at least 0.80. At that
+threshold the final CNN-GRU acts on 91.88% of validation videos, is right on
+96.67% of those, and gives a wrong command on 2.61% of all videos
+(`experiments/evaluation/cnn_gru_P3-FRAME-DROPOUT-05/validation/threshold.csv`).
+
+## 9. Computational performance
+
+Three different measurements, on different machines. Do not compare across
+them.
+
+**1. Model benchmark (`experiments/evaluation/latency_final.csv`).**
+Laptop CPU, Intel Core i7-8665U, no GPU, TensorFlow 2.21.0. One clip per call
+with `model.predict`, 20 warm-up calls, 200 timed calls, models timed in turns
+so laptop heating affects all of them equally.
+
+| Model | Median | 90th percentile | Parameters | File |
+|---|---:|---:|---:|---:|
+| CNN EXP-006 | 169.6 ms | 291.7 ms | 575,079 | 7.51 MB |
+| CNN-GRU EXP-003 | 172.3 ms | 277.9 ms | 677,863 | 8.74 MB |
+| CNN-GRU P3-FRAME-DROPOUT-05 | 175.2 ms | 271.6 ms | 677,863 | 8.76 MB |
+
+The GRU adds almost no time, and every model is well under the 0.5 s limit.
+The other latency files are earlier runs on the same laptop with the older
+checkpoints. `latency.csv` and `latency_repeat_reversed.csv` timed the models
+one after another and shifted by up to about 45 ms with the order, as the
+laptop heated up; `latency_interleaved.csv` and `latency_final.csv` time them
+in turns. Absolute times also vary from day to day on this laptop, so compare
+models only within one file.
+
+**2. Model time inside the webcam app.** The app logs the time of every
+prediction (first call excluded; it takes about 9 s). On the laptop used for
+the live tests:
+
+- Nov 11 to 29 sessions (CNN EXP-004 and EXP-006, CNN-GRU EXP-002 and
+  EXP-003, command-line app): median about 65 to 70 ms.
+- Dec 6 sessions with the final CNN-GRU (Streamlit app, 24 sessions,
+  1,942 predictions): median 117 ms, 90th percentile 211 ms.
+
+**3. End-to-end response in live use.** This includes the 1.5 s frame window,
+predictions every 0.5 s and the safety rules, not just the model. In the live
+test of the final model, a command came about 0.25 s after the end of a
+gesture. This was observed by the tester; the logs do not record when a
+gesture ends, so it cannot be checked from them.
+
+**Training time** (as recorded in each `run_info.json`): about 230 minutes for
+the CNN on a laptop CPU; about 140 to 320 minutes per CNN-GRU run on GPUs.
+
+## 10. Webcam application
+
+The app reads the webcam, keeps the last 1.5 s of frames, samples 16 of them
+every 0.5 s, runs the model and, if the safety rules allow, presses a key.
+
+**Safety rules (`configs/inference.yaml`, final demo configuration):**
+
+- **Dry run** by default (`dry_run: true`): commands are shown and logged but
+  no key is pressed. Set `dry_run: false`, or tick "Send real key presses" in
+  the Streamlit sidebar, only when you want real key presses. Keys go to
+  whichever window has focus.
+- Commands are switched **on** when the app starts (`start_enabled: true`),
+  so with dry run off, keys can be pressed straight away. Press `E` (or the
+  Commands button) to switch them off.
+- Confidence threshold 0.80, cooldown 1.5 s after a command, and the hand must
+  rest 0.5 s before the next command.
+- `no_action` never presses a key.
+
+The default model is the final CNN-GRU,
+`checkpoints/cnn_gru_P3-FRAME-DROPOUT-05.keras`.
+
+**Command-line app (OpenCV window):**
 
 ```bash
 python scripts/run_demo.py
+python scripts/run_demo.py --session swipe_right_x5      # names the log file
+python scripts/run_demo.py --window 3.0                  # override window_seconds
 ```
 
-Streamlit version (browser interface, same model, safety rules and logs):
+Keys in the window: `E` turns commands on or off, `1` to `7` simulate a
+prediction for that class, `Q` quits. Each session writes a CSV and JSON log to
+`data/webcam_tests/logs/`. That folder is ignored by Git; the logs committed
+there were added on purpose. Summarize one with
+`python scripts/summarize_log.py <log.csv>`.
+
+**Streamlit app (browser):**
 
 ```bash
 streamlit run scripts/streamlit_app.py
 ```
 
-It opens in the browser at `http://localhost:8501` and uses the laptop camera directly.
+Opens at http://localhost:8501. It has a model picker (any `.keras` file in
+`checkpoints/`), a test-session mode that names logs by tester, condition and
+gesture, and a results tab that counts correct and wrong commands from the
+logs.
 
-- **Live tab:** webcam feed, predicted gesture, confidence for all 7 classes, the reason a command did or did not fire, and the commands fired so far. Commands start off; use the **Commands** button to turn them on.
-- **Model picker (sidebar):** any `.keras` file in `checkpoints/`, so the CNN and the CNN-GRU can be compared live.
-- **Test session mode (sidebar):** choose tester, condition (`normal`, `dim`, `backlit`, `busybg`, `close`, `far`) and gesture. The session name and the log's JSON file record them, for example `gru002_dim_troy_swipe_left_x5`.
-- **Results tab:** correct and wrong commands per gesture for every test run, counted from the logs in `experiments/webcam_live/*/logs/` and `data/webcam_tests/logs/`.
-- **Real key presses:** off by default (dry run). When on, keys go to whichever window has focus, so click into PowerPoint after starting the camera. The app keeps running in the background.
+**Mirroring:** the preview is mirrored so it feels natural, but the model sees
+the unmirrored frame (`mirror_model_input: false`), which gave the correct
+left and right in the live tests.
 
-**Note:** These are planned command interfaces. They are not guaranteed to work until the corresponding scripts are implemented and integrated.
+### Live test results
 
----
+**Logs:**
+- `experiments/webcam_live/` holds the CNN EXP-004 tests (Nov 11, and the
+  Nov 15 window-length retest, each with a README) and the Nov 29 logs for
+  CNN EXP-006 and CNN-GRU EXP-002 and EXP-003.
+- `data/webcam_tests/logs/` holds every session from Nov 5 to Dec 11
+  (94 sessions), including the final-model tests. 84 of its 188 files are
+  exact copies of files in `experiments/webcam_live/`.
 
-## 14. Testing Strategy
+**Final CNN-GRU, Dec 6** (24 sessions, one tester, Streamlit test mode,
+dry run, 1.5 s window, threshold 0.80). Counted from the logs with
+`application/log_results.py`, the same code as the Streamlit Results tab:
 
-Each member should test their component independently before integration.
+| Condition | Correct commands | Wrong commands | Fired while talking (1 min) |
+|---|---:|---:|---:|
+| Normal | 26 / 30 | 5 | 0 |
+| Dim | 24 / 30 | 8 | 0 |
+| Backlit | 14 / 30 | 16 | 0 |
+| Far (Swipe Right and Stop Sign only) | 0 / 15 | 0 | not tested |
 
-### Unit Tests
+- Each condition has 5 tries per gesture. In far sessions nothing fired.
+- The session file `2026-12-06_041732_cnngrup3fram_normal_troy_two_fingers_right_x5`
+  is named "normal" but its JSON records `condition: dim`. It is counted as
+  dim, as recorded, which gives dim its 30 tries.
+- Of the 29 wrong commands, 12 were `pause_or_end_presentation` (Stop Sign)
+  and 7 were `start_presentation` (Thumb Up); about 5 were the opposite
+  direction. The tester's explanation was the hand moving back after a
+  gesture; the logs show which command fired, not why.
+- The three Dec 11 sessions are free-use Streamlit sessions with real key
+  presses on (`dry_run: false`), not scored tests.
 
-Tests should cover:
+## 11. Installation
 
-- Frame extraction and resizing
-- Tensor shapes
-- Dataset loading
-- Model forward passes
-- Evaluation metric calculations
-- Gesture-to-command mapping
-- Confidence and cooldown logic
+Python 3.10 to 3.13. Tested with Python 3.13.7, TensorFlow 2.21.0,
+Keras 3.15.1 on Windows 11 (CPU).
 
-### Integration Tests
+```bash
+git clone https://github.com/Qteneqja/GestureController.git
+cd GestureController
+python -m venv .venv
+.venv\Scripts\Activate.ps1          # Windows PowerShell
+# source .venv/bin/activate         # macOS / Linux
+pip install -r requirements.txt
+```
 
-Tests should confirm that:
+On Windows, if installing TensorFlow fails because of long file paths, create
+the environment in a short path outside OneDrive, for example
+`python -m venv C:\venvs\gesture`.
 
-- Data flows correctly into both models.
-- Trained models can be loaded for inference.
-- Webcam frames are processed consistently.
-- Predictions are converted into the appropriate commands.
-- Unsupported or uncertain predictions do not trigger commands.
+Run every command below from the repository root.
 
-### Real-World Testing
+## 12. Model checkpoints
 
-The system will be tested with:
+Checkpoints are `.keras` files in `checkpoints/`.
 
-- Different individuals
-- Different backgrounds
-- Different lighting conditions
-- Different gesture speeds
-- Similar-looking gestures
-- Unrelated hand movements
+| Model | File | In Git |
+|---|---|---|
+| Final CNN-GRU | `cnn_gru_P3-FRAME-DROPOUT-05.keras` | yes |
+| Other Phase 3 runs | `cnn_gru_P3-*.keras` | yes |
+| CNN-GRU EXP-001 to EXP-004 | `cnn_gru_EXP-*.keras` | yes |
+| Final CNN | `cnn_baseline_EXP-006.keras` | yes |
+| Earlier CNN runs | `cnn_baseline_EXP-003/004/005.keras` | no, kept by the team outside Git |
 
-Performance will be documented rather than assuming successful real-time operation.
+`_last` files are the last epoch of a run; use the file without `_last`.
+`checkpoints/fake_cnn_gru/` holds a pipeline test on random data, not a real
+model. To check you have the evaluated file, compare its SHA-256 with
+`model_size.sha256` in the model's `metrics.json`.
 
----
+`.gitignore` ignores `checkpoints/`, so new checkpoints stay local. Files
+already tracked are unaffected. To add a new one on purpose:
+`git add -f checkpoints/<name>.keras`.
 
-## 15. Project Meetings and Communication
+## 13. Commands
 
-The team should meet at least once per week to review development progress.
+### Tests
 
-### Weekly Check-In
+```bash
+python -m pytest              # all tests, no dataset or checkpoints needed
+python -m pytest tests/test_evaluation_metrics.py -q
+```
 
-Each member should provide:
+### Training
 
-1. What was completed since the previous meeting?
-2. What is currently being developed?
-3. Are there any blockers?
-4. Does another member need to provide anything?
-5. What will be completed before the next meeting?
+The training scripts are run directly with a settings file. `--fake` checks
+the pipeline on random data without the dataset (2 epochs). It writes to
+`checkpoints/fake_run/` (CNN) or `checkpoints/fake_cnn_gru/` (CNN-GRU, which
+overwrites the two tracked test files there).
 
-### Collaboration Expectations
+```bash
+python src/gesture_recognition/training/train_cnn.py --config configs/cnn.yaml
+python src/gesture_recognition/training/train_cnn_gru.py --config configs/phase3/frame_dropout_05.yaml
+python src/gesture_recognition/training/train_cnn_gru.py --fake
+```
 
-- Communicate blockers early.
-- Keep your branch updated.
-- Avoid duplicate development work.
-- Share experiment results with the group.
-- Document significant implementation decisions.
-- Review teammates' pull requests.
-- Test changes before merging.
-- Respect agreed internal deadlines.
+Each run writes `history.csv`, `curves.png` and `run_info.json` to
+`<output_dir>/<experiment_id>/` and checkpoints to `checkpoints/`. **Change
+`experiment_id` before retraining**, otherwise the run overwrites the saved
+results and checkpoint of that ID. `configs/cnn_gru.yaml` holds the original
+EXP-001 settings; the EXP-002 to EXP-004 settings are recorded in each
+experiment folder's `provenance.json` or `experiment.yaml`.
 
-Work should be divided by primary responsibility, but resolving integration problems is a shared effort.
+All Phase 3 runs (needs a GPU; skips finished runs and resumes cut-off ones):
 
----
+```bash
+python scripts/run_phase3.py --list
+python scripts/run_phase3.py --only P3-FRAME-DROPOUT-05
+```
 
-## 16. Assignment Deliverables
+`notebooks/colab_training.ipynb` runs the same training on Google Colab.
 
-### Proposal — October 26, 2026
+### Evaluation
 
-**Weight: 2%**
+```bash
+# Score a checkpoint on validation (writes experiments/evaluation/<model>/validation/)
+python scripts/run_evaluation.py evaluate --model checkpoints/cnn_gru_P3-FRAME-DROPOUT-05.keras
 
-Required content:
-- Introduction
-- Problem Definition
-- Proposed Plan
-- Evaluation Metrics
-- Proposed Timeline
+# Quick check on 80 videos
+python scripts/run_evaluation.py evaluate --model checkpoints/cnn_gru_P3-FRAME-DROPOUT-05.keras --limit 80 --output experiments/evaluation/quick_check
 
-### Mid-Progress Meeting — November 16, 2026
+# Final test evaluation (already done; only for a frozen final model)
+python scripts/run_evaluation.py evaluate --model checkpoints/cnn_gru_P3-FRAME-DROPOUT-05.keras --split test --allow-test
 
-**Weight: 8%**
+# McNemar's test between two models' predictions on the same split
+python scripts/run_evaluation.py compare experiments/evaluation/cnn_baseline_EXP-006/test/predictions.csv experiments/evaluation/cnn_gru_P3-FRAME-DROPOUT-05/test/predictions.csv
 
-Required content:
-- Overview of completed work
-- Experiments conducted
-- Challenges encountered
-- Updated timeline
-- Preliminary results and visualizations
-- Discussion of instructor feedback
+# Speed and size (no dataset needed)
+python scripts/run_evaluation.py latency checkpoints/cnn_baseline_EXP-006.keras checkpoints/cnn_gru_P3-FRAME-DROPOUT-05.keras --output experiments/evaluation/latency_check.csv
 
-### Final Report and Presentation — December 14, 2026
+# Confidence threshold table and chart (from saved predictions, no dataset needed)
+python scripts/run_evaluation.py threshold experiments/evaluation/cnn_gru_P3-FRAME-DROPOUT-05/validation/predictions.csv
 
-**Weight: 24%**
+# Most confident mistakes, with a sheet of their frames (needs the frames)
+python scripts/run_evaluation.py mistakes experiments/evaluation/cnn_gru_P3-FRAME-DROPOUT-05/validation/predictions.csv
 
-The report should include:
+# Phase 3 summary table and learning curve from existing results
+python scripts/summarize_phase3.py --no-evaluate
 
-- Introduction and problem statement
-- Model descriptions
-- Optimization process
-- Experiments and results
-- Evaluation metrics
-- Challenges and solutions
-- Conclusion and future work
-- Appendix
+# CNN error analysis used for experiments/cnn_baseline/*/weaknesses/
+python src/gesture_recognition/training/analyze_cnn.py --model checkpoints/cnn_baseline_EXP-006.keras --output experiments/cnn_baseline/EXP-006/weaknesses
+```
 
-The final presentation should explain the architecture, optimization choices, experimental findings, and overall conclusions.
+By default, `evaluate`, `latency`, `threshold` and `summarize_phase3.py`
+write into `experiments/evaluation/` and `experiments/phase3/summary/`, over
+the committed results. For checks, pass a new path with `--output` or
+`--output-dir`, or restore the files afterwards with `git checkout -- experiments/`.
 
-Our team also intends to demonstrate the real-time webcam application.
+## 14. Repository structure
 
-The instructor's project instructions remain the authoritative reference for grading and deliverable requirements.
+```text
+GestureController/
+├── README.md, requirements.txt, .gitignore
+├── config/gesture_classes.json     class IDs, labels and commands (shared)
+├── configs/
+│   ├── data.yaml                   frames folder, split CSVs, 16 frames, 112 x 112, batch 8
+│   ├── cnn.yaml                    CNN EXP-006 settings
+│   ├── cnn_gru.yaml                CNN-GRU EXP-001 settings
+│   ├── inference.yaml              webcam app settings and key mapping
+│   └── phase3/                     one settings file per Phase 3 run
+├── data/
+│   ├── splits/                     train, validation and test CSVs
+│   └── webcam_tests/logs/          webcam session logs, Nov 5 to Dec 11
+├── docs/dataset.md                 dataset preparation and class counts
+├── notebooks/colab_training.ipynb  training on Google Colab
+├── scripts/
+│   ├── prepare_data.py, filter_labels.py, create_splits.py, prepare_test_labels.py
+│   ├── inspect_labels.py, split_statistics.py, check_frames.py
+│   ├── preview_frame.py, preview_sequence.py
+│   ├── run_evaluation.py           evaluate, compare, latency, threshold, mistakes
+│   ├── run_phase3.py, summarize_phase3.py
+│   ├── run_demo.py, streamlit_app.py, summarize_log.py, make_dummy_model.py
+├── src/gesture_recognition/
+│   ├── data/                       dataset.py, preprocessing.py
+│   ├── models/                     cnn.py, cnn_gru.py
+│   ├── training/                   train_cnn.py, train_cnn_gru.py, resume.py, analyze_cnn.py
+│   ├── evaluation/                 metrics.py, evaluate.py, latency.py, threshold.py,
+│   │                               mistakes.py, phase3_summary.py
+│   └── application/                webcam.py, inference.py, gesture_controller.py,
+│                                   live_session.py, session_log.py, log_results.py, main.py
+├── tests/                          pytest tests for every module
+├── experiments/
+│   ├── cnn_baseline/               CNN runs EXP-000 to EXP-006, README
+│   ├── cnn_gru_baseline/           CNN-GRU runs EXP-000 to EXP-004, README
+│   ├── phase3/                     Phase 3 runs and summary/
+│   ├── evaluation/                 validation and test results, latency, McNemar
+│   └── webcam_live/                live webcam test logs
+└── checkpoints/                    .keras model files (see section 12)
+```
 
----
+## 15. Limitations
 
-## 17. Project Completion Criteria
+- Trained on 8,000 of the 23,786 training videos. The 4,000-video run scored
+  almost 4 points lower, so more data would probably help, but the larger
+  runs could not be completed.
+- Only the Phase 3 baseline was run with three seeds. The chosen model was
+  trained once, and its margin (+0.54 points) is small.
+- The validation set was split at random from Jester's training set, so the
+  same people likely appear in training and validation. The test set comes
+  from Jester's validation set; test scores were close to validation anyway.
+- Jester clips (about 176 x 100) and webcam frames (640 x 480) are both
+  squashed to 112 x 112, which changes the hand's shape differently.
+- No "Doing other things" class, so ordinary movements, such as bringing the
+  hand back after a swipe, can be read as gestures.
+- Live tests used one tester. Backlit (14/30) and far (0/15) conditions were
+  weak, and most wrong commands were Stop Sign or Thumb Up.
+- Blank input is not rejected. An all-black clip is read as Swiping Right
+  with 98.5% confidence and an all-white clip with 99.7% (a mid-grey clip is
+  No gesture, 70.7%). A covered, failed or overexposed camera can therefore
+  fire "next slide" when commands are on and dry run is off. The app has no
+  check for this.
+- The app does not check that the model's frame count matches `num_frames`
+  in `configs/inference.yaml`; an 8-frame model needs `num_frames: 8`.
 
-The project will be considered complete when:
+## 16. Future work
 
-- [ ] Selected dataset classes are prepared and documented.
-- [ ] CNN baseline is trained and evaluated.
-- [ ] CNN-GRU model is trained and evaluated.
-- [ ] Optimization experiments are completed and documented.
-- [ ] Both models are compared using consistent metrics.
-- [ ] Final test results and figures are generated.
-- [ ] Webcam application can load the selected model.
-- [ ] Recognized gestures can execute their intended commands.
-- [ ] Confidence and cooldown controls are implemented.
-- [ ] Real-world testing is completed and documented.
-- [ ] Final source code is merged into `main`.
-- [ ] Setup and reproduction instructions are updated.
-- [ ] Final report is completed.
-- [ ] Final presentation is prepared.
-- [ ] Project materials are submitted by December 14, 2026.
+- Add Jester's "Doing other things" class to reduce wrong commands.
+- Skip predictions when the frames are nearly blank (very dark or very bright).
+- Train on all 23,786 videos and repeat the final settings with more seeds.
+- Keep the original aspect ratio (padding instead of squashing).
+- Run live tests with more people, distances and lighting conditions.
 
-Improving upon the CNN baseline is a research objective, not a guaranteed result. A well-documented experiment that demonstrates limitations or trade-offs is still a valid project outcome.
+## 17. References
 
----
+- Materzynska, J., Berger, G., Bax, I. and Memisevic, R. (2019). The Jester
+  Dataset: A Large-Scale Video Dataset of Human Gestures. ICCV Workshops.
+- Sandler, M. et al. (2018). MobileNetV2: Inverted Residuals and Linear
+  Bottlenecks. CVPR.
+- Cho, K. et al. (2014). Learning Phrase Representations using RNN
+  Encoder-Decoder for Statistical Machine Translation. EMNLP.
+- Goodfellow, I., Bengio, Y. and Courville, A. (2016). Deep Learning. MIT Press.
+- Godbole, V. et al. (2023). Deep Learning Tuning Playbook. Google.
+  https://github.com/google-research/tuning_playbook
+- Raschka, S. (2018). Model Evaluation, Model Selection, and Algorithm
+  Selection in Machine Learning. arXiv:1811.12808.
+- Bouthillier, X. et al. (2021). Accounting for Variance in Machine Learning
+  Benchmarks. MLSys.
+- Cawley, G. and Talbot, N. (2010). On Over-fitting in Model Selection and
+  Subsequent Selection Bias in Performance Evaluation. JMLR 11.
+- McNemar, Q. (1947). Note on the sampling error of the difference between
+  correlated proportions or percentages. Psychometrika 12.
+- Chollet, F. and Watson, M. (2025). Deep Learning with Python, 3rd ed. Manning.
 
-## 18. Final Notes for the Team
-
-Our project's main academic objective is not simply to build a computer application that responds to hand gestures.
-
-**The priority is to develop, optimize, and evaluate a deep learning model using a systematic experimental approach.**
-
-The webcam application is an important demonstration of how the model can be used in practice, but the model comparison and optimization results are central to the assignment.
-
-To complete the project successfully, we need:
-
-1. Reproducible data preparation and model training.
-2. A working CNN baseline.
-3. A working CNN-GRU model.
-4. Meaningful optimization experiments.
-5. A fair evaluation of model performance.
-6. A functional demonstration where feasible.
-7. Clear technical documentation and communication.
-
-**Target internal completion date: December 7, 2026**  
-**Official final submission date: December 14, 2026**
-
----
+**Acknowledgements:** the Jester dataset by 20BN (now Qualcomm); the Keras
+CNN-RNN video classification example, MIT Han Lab's Temporal Shift Module
+gesture demo and Köpüklü et al.'s Real-time-GesRec, which informed the design;
+TensorFlow, Keras, OpenCV and Streamlit.
